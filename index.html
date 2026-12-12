@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="נוריאלי">
+<title>NURIELI – Smart Factory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Suez+One&family=Heebo:wght@400;500;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<div id="wm" class="wm" aria-hidden="true"></div>
+
+<div id="boot" class="boot" title="">
+  <div class="intro">
+    <div class="intro-stage">
+      <svg class="bld" viewBox="0 0 300 240" aria-hidden="true">
+        <defs><linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f1ff"/><stop offset="1" stop-color="#8fb4e6"/></linearGradient></defs>
+        <line class="ground" x1="40" y1="212" x2="260" y2="212"/>
+        <circle class="ring" cx="150" cy="140" r="92"/>
+        <g class="tw tw1"><rect x="92" y="96" width="34" height="116"/><path d="M98 110h22M98 124h22M98 138h22M98 152h22M98 166h22M98 180h22M98 194h22"/></g>
+        <g class="tw tw2"><rect x="128" y="44" width="40" height="168"/><path d="M134 58h28M134 74h28M134 90h28M134 106h28M134 122h28M134 138h28M134 154h28M134 170h28M134 186h28M134 200h28"/></g>
+        <rect class="tw tw3 blue" x="170" y="58" width="16" height="154"/>
+        <g class="tw tw4"><rect x="188" y="24" width="34" height="188"/><path d="M194 38h22M194 54h22M194 70h22M194 86h22M194 102h22M194 118h22M194 134h22M194 150h22M194 166h22M194 182h22M194 198h22"/></g>
+        <path class="crane" d="M222 24V8h40M250 8v22"/>
+      </svg>
+      <img class="intro-logo" src="logo.png" alt="">
+    </div>
+    <svg class="write" viewBox="0 0 640 130" aria-label="נוריאלי"><text x="320" y="96" text-anchor="middle">נוריאלי</text></svg>
+    <div class="intro-sub">NURIELI</div>
+    <div class="boot-bar"><i></i></div><div class="boot-t"></div>
+  </div>
+</div>
+
+<section id="login" class="login" hidden></section>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand">
+      <div class="logo-slot" id="logoSlot"></div>
+      
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="top-r">
+      <div class="clock" id="clock"></div>
+      <button class="ibtn bell" id="bellBtn" aria-label="alerts"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3a1.5 1.5 0 0 0-3 0v1.16A7 7 0 0 0 5 11v5l-2 2v1h18v-1Z"/></svg><em id="bellN" hidden></em></button>
+      <select class="lang" id="langSel" aria-label="language"><option value="he">עברית</option><option value="ar">العربية</option><option value="en">English</option></select>
+      <button class="user-chip" id="userChip"></button>
+    </div>
+  </header>
+  <div class="alerts-pop" id="alertsPop" hidden></div>
+  <div class="user-pop" id="userPop" hidden></div>
+  <main id="view" class="view"></main>
+  <footer class="foot"><span id="modeBadge"></span><span data-i="footNote"></span></footer>
+</div>
+
+<div id="modal" class="modal" hidden><div class="modal-bg" data-close></div><div class="modal-box" id="modalBox" role="dialog" aria-modal="true"></div></div>
+<div id="toasts" class="toasts"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="i18n.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+<script src="views1.js"></script>
+<script src="views2.js"></script>
+<script src="views3.js"></script>
+<script src="views4.js"></script>
+<script src="views5.js"></script>
+<script src="actions.js"></script>
+</body>
+</html>

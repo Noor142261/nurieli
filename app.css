@@ -1,0 +1,49 @@
+/*
+VOICE: control-room console — calm, exact, nothing decorative that isn't signal.
+IDEA: a factory SCADA wall: every machine is a lit indicator lamp on a dark panel.
+PICTURE: machine cards that glow green / red / grey; the readiness gauge is the hero number.
+COLOUR and TYPE: near-black steel, electric blue edges, status lamps only for state. Chakra Petch for figures, Heebo / Noto Sans Arabic for text.
+LAYOUT: fixed top console bar, wide grid of panels, stacks to one column on phones.
+*/
+:root{color-scheme:dark;
+--bg:#05070b;--bg2:#0a0e15;--panel:rgba(16,22,32,.66);--panel2:rgba(22,30,44,.72);
+--line:rgba(90,160,255,.16);--line2:rgba(90,160,255,.32);
+--ink:#e8eef7;--ink2:#9aa7ba;--ink3:#66728a;
+--blue:#2f8cff;--cyan:#22c3ff;--blue-g:rgba(47,140,255,.35);
+--run:#1fe07a;--run-g:rgba(31,224,122,.30);--stop:#ff3b4e;--stop-g:rgba(255,59,78,.32);--none:#7d8799;--none-g:rgba(125,135,153,.18);
+--warn:#fbb315;--serious:#f18a59;--crit:#ff3b4e;--low:#22c3ff;
+--r:14px;--fnum:'Chakra Petch',ui-monospace,monospace;--ftxt:'Heebo','Noto Sans Arabic',system-ui,sans-serif}
+:root[lang=ar]{--ftxt:'Noto Sans Arabic','Heebo',system-ui,sans-serif}
+:root[lang=en]{--ftxt:'Heebo',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--ftxt);overflow-x:clip;
+background-image:radial-gradient(1200px 600px at 85% -10%,rgba(47,140,255,.16),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(34,195,255,.08),transparent 60%),linear-gradient(rgba(90,160,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(90,160,255,.035) 1px,transparent 1px);
+background-size:auto,auto,40px 40px,40px 40px;background-attachment:fixed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.num{font-family:var(--fnum);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+
+/* watermark — company logo, floating, with a light sweep across its lines */
+.wm{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0;overflow:hidden}
+.wm-in{position:relative;width:min(62vw,760px);aspect-ratio:920/668;animation:wmFloat 22s ease-in-out infinite}
+.wm-in img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.085;filter:drop-shadow(0 0 40px rgba(47,140,255,.35))}
+.wm-shine{position:absolute;inset:0;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;
+ background:linear-gradient(105deg,transparent 0 38%,rgba(120,190,255,.0) 40%,rgba(120,190,255,.55) 49%,rgba(255,255,255,.75) 50%,rgba(120,190,255,.55) 51%,transparent 60% 100%);background-size:260% 100%;background-position:130% 0;opacity:.32;animation:wmSweep 9s cubic-bezier(.6,0,.4,1) infinite 1.5s}
+.wm-glow{position:absolute;width:min(70vw,900px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(47,140,255,.14),transparent 62%);animation:wmPulse 7s ease-in-out infinite}
+@keyframes wmFloat{0%,100%{transform:translateY(0) rotate(-1.2deg) scale(1)}50%{transform:translateY(-18px) rotate(1.2deg) scale(1.035)}}
+@keyframes wmSweep{0%{background-position:130% 0}55%,100%{background-position:-30% 0}}
+@keyframes wmPulse{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.04)}}
+/* boot */
+.boot{position:fixed;inset:0;display:grid;place-items:center;z-index:50;background:var(--bg)}
+.boot-in{text-align:center}
+.boot-logo{font:700 46px/1 var(--fnum);letter-spacing:.18em;color:var(--ink);text-shadow:0 0 24px var(--blue-g)}
+.boot-bar{width:240px;height:3px;background:rgba(255,255,255,.06);margin:22px auto 12px;border-radius:3px;overflow:hidden}
+.boot-bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,transparent,var(--cyan),transparent);animation:slide 1.1s infinite ease-in-out}
+@keyframes slide{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
+.boot-t{font:600 11px var(--fnum);letter-spacing:.2em;color:var(--ink3)}
+
+/* glass panel */
+.gl{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04)}
+.gl::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(47,140,255,.55),transparent 30%,transparent 70%,rgba(34,195,255,.35));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.7}
