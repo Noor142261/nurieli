@@ -1,7 +1,7 @@
 /* ---------- Duo scheme: dark page, light cards with navy text ----------
    Applied with <html data-skin="duo">. Page background, header and watermark stay dark;
    every card, table, dialog and control is light so the watermark never sits behind data. */
-:root[data-skin=duo] :is(.gl,.ad,.as,.modal-box,.alerts-pop,.user-pop,.toast,.shb,.opdep,.shchip,.step,.tabs button,.in,.btn:not(.pri),.seg,.mc.op){
+:root[data-skin=duo] :is(.gl,.ad,.as,.modal-box,.alerts-pop,.user-pop,.toast,.shb,.opdep,.shchip,.step,.tabs button,.in,.btn:not(.pri),.seg,.mc.op,.pcard,.kcol,.ms,.lp){
  --ink:#0b1b3a;--ink2:#34476b;--ink3:#5f7193;--line:rgba(16,48,110,.14);--line2:rgba(16,48,110,.28);
  --panel:#f5f9ff;--panel2:#ffffff;--blue:#1f6fe0;--cyan:#0b6fb8;--blue-g:rgba(31,111,224,.22);
  --run:#0e9a52;--run-g:rgba(14,154,82,.22);--stop:#d3233a;--stop-g:rgba(211,35,58,.22);--none:#7b879b;color:var(--ink)}
@@ -65,3 +65,13 @@
 :root[data-skin=duo] .at.none{background:linear-gradient(160deg,#8a95a8,#6a7488);border-color:#5d6778;color:#fff}
 :root[data-skin=duo] .md-st.run{background:rgba(14,154,82,.08)}
 :root[data-skin=duo] .md-st.stop{background:rgba(211,35,58,.07)}
+
+:root[data-skin=duo] .kcol{background:#e9f1fc}
+:root[data-skin=duo] .pcard,:root[data-skin=duo] .ms,:root[data-skin=duo] .lp{background:#fff}
+:root[data-skin=duo] :is(.rtot>div:first-child b,.rdep-v b,.atile em){color:#1b5fd1}
+:root[data-skin=duo] .at-ic{color:#1b5fd1;background:rgba(31,111,224,.1)}
+:root[data-skin=duo] .rc-admin{color:#6a3fd1}:root[data-skin=duo] .rc-manager{color:#1b5fd1}:root[data-skin=duo] .rc-maint{color:#b5501d}:root[data-skin=duo] .rc-operator{color:#0e7a44}
+:root[data-skin=duo] .ps-waiting{color:#b5501d}
+:root[data-skin=duo] .s-open{color:#c81e32}:root[data-skin=duo] .s-prog{color:#8a5d00}:root[data-skin=duo] .s-wait{color:#b5501d}:root[data-skin=duo] .s-done{color:#0e7a44}
+:root[data-skin=duo] .k-open header{color:#c81e32}:root[data-skin=duo] .k-progress header{color:#8a5d00}:root[data-skin=duo] .k-waiting header{color:#b5501d}:root[data-skin=duo] .k-resolved header{color:#0e7a44}
+:root[data-skin=duo] .ms.m-open b{color:#c81e32}:root[data-skin=duo] .ms.m-prog b{color:#8a5d00}:root[data-skin=duo] .ms.m-done b{color:#0e7a44}

@@ -15,13 +15,12 @@ const ACT = {
   goStop: () => { UI.andon.date = today(); go('dashboard'); },
   goMach: () => go('dashboard'),
   goProd: () => { UI.prod.date = today(); go('production'); },
-  goProb: () => { UI.prob.tab = 'active'; go('problems'); },
+  goProb: () => { UI.prob.view = 'open'; go('problems'); },
   newProblem: d => problemForm(d.id),
   statusForm: d => statusForm(d.id),
   openDep: d => { const f = () => { const el = d.id && document.getElementById('ad-' + d.id); el ? el.scrollIntoView({ behavior: 'smooth', block: 'start' }) : window.scrollTo(0, 0); }; if (cur !== 'dashboard') { go('dashboard'); setTimeout(f, 120); } else f(); },
   machToday: () => { UI.mach.date = today(); renderView(); },
   machF: d => { UI.mach.f = d.id; renderView(); },
-  probTab: d => { UI.prob.tab = d.id; renderView(); },
   newProd: d => prodForm(d.id),
   editProd: d => prodForm(null, d.id),
   delProd: async d => { const x = S.prod[UI.prod.date]?.[d.id]; if (!x || !(await confirmBox(t('confirmDel')))) return; try { await B.putDay('prod', x.date, x.id, null); toast(t('deleted'), 'ok'); logAct('prodDel', `${S.machines[x.m]?.code || ''} · ${x.product} ×${x.qty} · ${x.date}`); } catch { } },
@@ -47,16 +46,14 @@ const CH = {
   dashF: (v, el) => { UI.dash[el.dataset.k] = v; if (el.dataset.k === 'dep') UI.dash.m = ''; renderView(); },
   andonDate: v => { if (v) { UI.andon.date = v > today() ? today() : v; viewFresh = true; renderView(); } },
   machDate: v => { if (v) { UI.mach.date = v > today() ? today() : v; renderView(); } },
-  probF: (v, el) => { UI.prob[el.dataset.k] = v; if (el.dataset.k === 'dep') UI.prob.m = ''; renderView(); },
   prodDate: v => { if (v) { UI.prod.date = v; renderView(); } },
   prodDep: v => { UI.prod.dep = v; renderView(); },
   repF: (v, el) => { if (!v) return; UI.rep[el.dataset.k] = v; renderView(); },
 };
 const IN = {
-  probQ: v => { UI.prob.q = v; clearTimeout(IN.t); IN.t = setTimeout(renderView, 180); },
   logQ: v => { UI.adm.logQ = v; clearTimeout(IN.t); IN.t = setTimeout(renderView, 180); },
 };
-Object.assign(ACT, OP_ACT); Object.assign(CH, OP_CH); Object.assign(IN, OP_IN);
+Object.assign(ACT, OP_ACT, M_ACT); Object.assign(CH, OP_CH, M_CH); Object.assign(IN, OP_IN);
 function go(r) { if (location.hash === '#' + r) { viewFresh = true; renderView(); } else location.hash = r; }
 function hidePops() { $('#alertsPop').hidden = true; $('#userPop').hidden = true; }
 

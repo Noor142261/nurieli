@@ -62,3 +62,10 @@
 :root[data-skin=light] .logo-slot.has img{filter:drop-shadow(0 2px 6px rgba(16,48,110,.25))}
 /* the opening animation stays on a dark stage */
 :root[data-skin=light] .boot{background:#05070b;color:#e8eef7}
+
+:root[data-skin=light] .kcol{background:#e9f1fc}
+:root[data-skin=light] .pcard,:root[data-skin=light] .ms,:root[data-skin=light] .lp{background:#fff}
+:root[data-skin=light] :is(.rtot>div:first-child b,.rdep-v b,.atile em){color:#1b5fd1}
+:root[data-skin=light] .at-ic{color:#1b5fd1;background:rgba(31,111,224,.1)}
+:root[data-skin=light] .rc-admin{color:#6a3fd1}:root[data-skin=light] .rc-manager{color:#1b5fd1}:root[data-skin=light] .rc-maint{color:#b5501d}:root[data-skin=light] .rc-operator{color:#0e7a44}
+:root[data-skin=light] .s-open{color:#c81e32}:root[data-skin=light] .s-prog{color:#8a5d00}:root[data-skin=light] .s-wait{color:#b5501d}:root[data-skin=light] .s-done{color:#0e7a44}

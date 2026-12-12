@@ -67,6 +67,8 @@ window.NDemo = (() => {
       ['u-ali', 'ali', 'Ali Zoabi', 'operator', 'd-paint', '2222', ['m-c-01', 'm-c-02', 'm-c-03', 'm-c-04']],
       ['u-kobi', 'kobi', 'Kobi Amar', 'operator', 'd-asm', '2222', ['m-a-01', 'm-a-02', 'm-a-03', 'm-s-01']],
       ['u-majd', 'majd', 'Majd Halabi', 'operator', 'd-asm', '2222', ['m-a-04', 'm-a-05']],
+      ['u-hassan', 'hassan', 'Hassan Mansour', 'maint', null, '3333'],
+      ['u-roni', 'roni', 'Roni Ohana', 'maint', null, '3333'],
     ];
     for (const [id, username, name, role, depId, p, mids] of U)
       users[id] = { id, username, name, role, depId, machineIds: mids || [], pin: await pin(p), active: true };
@@ -111,7 +113,7 @@ window.NDemo = (() => {
     // problems
     const pdefs = [
       ['m-p-02', 'elec', 'crit', 'open', 0], ['m-r-04', 'software', 'high', 'progress', 0], ['m-b-05', 'hydraulic', 'high', 'open', 1],
-      ['m-l-03', 'mech', 'med', 'progress', 2], ['m-c-02', 'quality', 'med', 'open', 3], ['m-a-02', 'safety', 'crit', 'resolved', 4],
+      ['m-l-03', 'mech', 'med', 'waiting', 2], ['m-c-02', 'quality', 'med', 'open', 3], ['m-a-02', 'safety', 'crit', 'resolved', 4],
       ['m-b-02', 'quality', 'low', 'closed', 6], ['m-r-01', 'elec', 'med', 'closed', 8], ['m-l-01', 'material', 'med', 'closed', 10],
       ['m-p-01', 'mech', 'high', 'closed', 12], ['m-r-04', 'software', 'med', 'closed', 15], ['m-b-05', 'hydraulic', 'high', 'closed', 18],
       ['m-c-03', 'elec', 'low', 'closed', 21], ['m-p-02', 'mech', 'med', 'closed', 25], ['m-r-04', 'mech', 'high', 'closed', 30],
@@ -128,7 +130,10 @@ window.NDemo = (() => {
       if (st !== 'open') hist.push({ at: at.slice(0, 11) + '10:30:00', by: 'u-admin', to: 'progress', note: 'Technician on site' });
       if (st === 'resolved' || st === 'closed') { const rd = new Date(d.getTime() + (2 + (i % 7) * 4) * 3600e3); resolvedAt = ds(rd) + `T${pad(rd.getHours())}:${pad(rd.getMinutes())}:00`; hist.push({ at: resolvedAt, by: 'u-admin', to: 'resolved', note: 'Part replaced, machine tested' }); }
       if (st === 'closed') hist.push({ at: resolvedAt, by: 'u-admin', to: 'closed', note: '' });
-      problems[id] = { id, no: 1001 + i, dep: m.depId, m: mid, at, reporter: opFor(mid, 1) || 'Factory Admin', type, sev, desc: PDESC[type], img: '', assignee: assignees[i % assignees.length], status: st, hist, resolvedAt, by: 'u-admin' };
+      const tech = i % 2 ? 'Roni Ohana' : 'Hassan Mansour';
+      const accAt = st !== 'open' ? ds(new Date(d.getTime() + (8 + (i * 7) % 40) * 60e3)) + `T${pad(new Date(d.getTime() + (8 + (i * 7) % 40) * 60e3).getHours())}:${pad(new Date(d.getTime() + (8 + (i * 7) % 40) * 60e3).getMinutes())}:00` : '';
+      const extra = st === 'open' ? {} : { assignee: tech, assigneeId: i % 2 ? 'u-roni' : 'u-hassan', acceptedAt: accAt, fixedBy: (st === 'resolved' || st === 'closed') ? tech : '', work: (st === 'resolved' || st === 'closed') ? 'Replaced worn part, tested 15 min' : '', parts: (st === 'resolved' || st === 'closed') && i % 3 === 0 ? 'Bearing 6205, seal kit' : '', closedAt: st === 'closed' ? resolvedAt : '', waitFor: st === 'waiting' ? 'Spindle motor bearing (ordered)' : '' };
+      problems[id] = { id, no: 1001 + i, dep: m.depId, m: mid, at, reporter: opFor(mid, 1) || 'Factory Admin', type, sev, desc: PDESC[type], img: '', assignee: '', status: st, hist, resolvedAt, by: 'u-admin', ...extra };
     });
     log[T] = { ['l' + Date.now()]: { id: 'l' + Date.now(), at: T + 'T06:00:00', by: 'u-admin', act: 'demo', tgt: '' } };
     const settings = { factory: 'NURIELI', shiftH, shifts: 2, logo: '' };

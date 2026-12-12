@@ -1,24 +1,5 @@
 'use strict';
 /* ============ Problems · Production ============ */
-ROUTES.problems = {
-  html() {
-    const f = UI.prob, all = Object.values(S.problems);
-    const tabs = { active: p => p.status === 'open' || p.status === 'progress', all: () => true, open: p => p.status === 'open', progress: p => p.status === 'progress', resolved: p => p.status === 'resolved', closed: p => p.status === 'closed' };
-    const list = filterProblems(f, all.filter(tabs[f.tab]));
-    return ph(t('probTitle'), 'PROBLEMS', esc(t('probSub')), `<button class="btn pri" data-act="newProblem">＋ ${esc(t('newProblem'))}</button>`) +
-      `<div class="tabs">${Object.keys(tabs).map(k => `<button class="${f.tab === k ? 'on' : ''}" data-act="probTab" data-id="${k}">${esc(k === 'active' ? t('activeProblems') : k === 'all' ? t('all') : t('ps_' + k))}<em>${all.filter(tabs[k]).length}</em></button>`).join('')}</div>
-      <div class="filters gl">
-        ${fld(t('search'), `<input type="search" id="probQ" class="in" data-in="probQ" value="${esc(f.q)}" placeholder="${esc(t('searchPh'))}">`)}
-        ${fld(t('department'), `<select class="in" data-ch="probF" data-k="dep">${depOpts(f.dep, null, 'all')}</select>`)}
-        ${fld(t('machine'), `<select class="in" data-ch="probF" data-k="m">${machOpts(f.m, machList(f.dep), 'all')}</select>`)}
-        ${fld(t('severity'), `<select class="in" data-ch="probF" data-k="sev">${opt('', t('all'), f.sev)}${SEVS.map(s => opt(s, t('sev_' + s), f.sev)).join('')}</select>`)}
-        ${fld(t('ptype'), `<select class="in" data-ch="probF" data-k="type">${opt('', t('all'), f.type)}${PTYPES.map(s => opt(s, t('pt_' + s), f.type)).join('')}</select>`)}
-        ${fld(t('from'), `<input type="date" class="in" data-ch="probF" data-k="from" value="${esc(f.from)}">`)}
-        ${fld(t('to'), `<input type="date" class="in" data-ch="probF" data-k="to" value="${esc(f.to)}">`)}
-      </div><section class="pn gl" id="probList">${probTable(list)}</section>`;
-  },
-};
-
 async function imgToData(file, max, q) {
   const url = URL.createObjectURL(file);
   try {
@@ -66,35 +47,6 @@ function problemForm(mid) {
       await B.put('problems', id, p); toast(t('problemSaved', no), 'ok'); logAct('problem', `#${no} ${m.code} · ${p.sev}`);
       if (stopIt && canStatus(m, today())) { const sid = m.id + '_' + Date.now().toString(36); await B.putDay('status', today(), sid, { id: sid, m: m.id, dep: m.depId, s: 'stop', reason: { elec: 'elec', hydraulic: 'hydraulic', quality: 'quality', material: 'material' }[p.type] || (p.type === 'mech' ? 'mech' : 'other'), downH: settings().shiftH || 9, op: m.operator || '', notes: `#${no} ${p.desc.slice(0, 120)}`, by: session, at: nowISO() }); }
     } catch { }
-  };
-}
-
-function openProblem(id) {
-  const p = S.problems[id]; if (!p) return;
-  const can = canManageProblem(p);
-  const b = modal(`${mhead(`#${p.no} · ${mLabel(p.m)}`, depName(p.dep))}<div class="mb">
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${chipPs(p.status)}${chipSev(p.sev)}<span class="chip ps-closed">${esc(t('pt_' + p.type))}</span></div>
-    <div class="grid3">${fld(t('dateTime'), `<div class="num">${esc(fmtDT(p.at))}</div>`)}${fld(t('reporter'), `<div>${esc(p.reporter)}</div>`)}${fld(t('assignee'), `<div>${esc(p.assignee || '—')}</div>`)}</div>
-    <h4 style="margin:18px 0 6px">${esc(t('pdesc'))}</h4><p style="margin:0;white-space:pre-wrap">${esc(p.desc)}</p>
-    ${typeof p.img === 'string' && p.img.startsWith('data:image/') ? `<h4 style="margin:18px 0 6px">${esc(t('photo'))}</h4><img class="pimg" alt="" src="${esc(p.img)}">` : ''}
-    <h4 style="margin:18px 0 6px">${esc(t('history'))}</h4><div class="hist">${(p.hist || []).slice().reverse().map(h => `<div class="hrow"><span class="num muted">${esc(fmtDT(h.at))}</span><span>${chipPs(h.to)} <span class="muted">${esc(uName(h.by))}</span>${h.note ? `<br>${esc(h.note)}` : ''}</span></div>`).join('')}</div>
-    ${can ? `<form id="pu" class="grid2" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)">
-      ${fld(t('changeStatus'), `<select class="in" name="status">${PSTAT.map(s => opt(s, t('ps_' + s), p.status)).join('')}</select>`)}
-      ${fld(t('assignee'), `<input class="in" name="assignee" value="${esc(p.assignee || '')}">`)}
-      ${fld(t('severity'), `<select class="in" name="sev">${SEVS.map(s => opt(s, t('sev_' + s), p.sev)).join('')}</select>`)}
-      <div class="full">${fld(t('note'), `<textarea class="in" name="note" maxlength="500" placeholder="${esc(t('notePh'))}"></textarea>`)}</div></form>` : `<p class="muted" style="margin-top:16px">${esc(t('viewOnly'))}</p>`}
-  </div><div class="mf">${isAdmin() ? `<button class="btn danger" data-act="delProblem" data-id="${esc(p.id)}">${esc(t('delete'))}</button>` : ''}<button class="btn" data-close>${esc(t('close'))}</button>${can ? `<button class="btn pri" id="puSave">${esc(t('save'))}</button>` : ''}</div>`, true);
-  const sv = $('#puSave', b);
-  if (sv) sv.onclick = async () => {
-    const F = $('#pu', b); const np = structuredClone(p);
-    const ch = F.status.value !== p.status;
-    if (!ch && F.assignee.value.trim() === (p.assignee || '') && F.sev.value === p.sev && !F.note.value.trim()) return closeModal();
-    np.status = F.status.value; np.assignee = F.assignee.value.trim(); np.sev = F.sev.value;
-    np.hist = [...(p.hist || []), { at: nowISO(), by: session, to: np.status, note: F.note.value.trim() }];
-    if ((np.status === 'resolved' || np.status === 'closed') && !np.resolvedAt) np.resolvedAt = nowISO();
-    if (np.status === 'open' || np.status === 'progress') np.resolvedAt = '';
-    closeModal();
-    try { await B.put('problems', p.id, np); toast(t('saved'), 'ok'); logAct('problemUpd', `#${p.no} → ${np.status}`); } catch { }
   };
 }
 

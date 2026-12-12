@@ -42,8 +42,8 @@ const settings = () => S.cfg.settings || {};
 const STOP_REASONS = ['mech', 'elec', 'hydraulic', 'material', 'maint', 'operator', 'quality', 'other'];
 const PTYPES = ['mech', 'elec', 'hydraulic', 'software', 'safety', 'quality', 'material', 'other'];
 const SEVS = ['low', 'med', 'high', 'crit'];
-const PSTAT = ['open', 'progress', 'resolved', 'closed'];
-const ROLES = ['admin', 'manager', 'operator'];
+const PSTAT = ['open', 'progress', 'waiting', 'resolved', 'closed'];
+const ROLES = ['admin', 'manager', 'maint', 'operator'];
 
 /* ---------- storage backend: shared DB when available, else this browser ---------- */
 const LKEY = 'nurieli-sfpm-v1';
@@ -149,7 +149,16 @@ function notifyNew(prev, next) {
   for (const [id, p] of Object.entries(next)) if (!prev[id] && p.by !== session) {
     const m = S.machines[p.m];
     toast('⚠ ' + t('newProblemAlert', m ? m.code + ' ' + m.name : '', t('sev_' + p.sev)), p.sev === 'crit' || p.sev === 'high' ? 'bad' : '');
+    if (['maint', 'admin'].includes(role())) maintAlert(p);
   }
+}
+/* maintenance: sound + vibration + flashing bar when a new problem arrives (while the app is open) */
+let audioCtx = null;
+document.addEventListener('pointerdown', () => { try { audioCtx ||= new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume && audioCtx.resume(); } catch { } }, { once: false, passive: true });
+function maintAlert(p) {
+  try { if (audioCtx) { const n = audioCtx.currentTime; [0, .25, .5].forEach((d, i) => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = 'square'; o.frequency.value = i === 1 ? 660 : 880; g.gain.setValueAtTime(.0001, n + d); g.gain.exponentialRampToValueAtTime(.18, n + d + .02); g.gain.exponentialRampToValueAtTime(.0001, n + d + .2); o.connect(g).connect(audioCtx.destination); o.start(n + d); o.stop(n + d + .22); }); } } catch { }
+  try { navigator.vibrate && navigator.vibrate([300, 120, 300]); } catch { }
+  document.body.classList.add('maint-flash'); setTimeout(() => document.body.classList.remove('maint-flash'), 6000);
 }
 
 /* ---------- derived ---------- */
@@ -170,7 +179,8 @@ const stOf = (mid, date) => statusMap(date)[mid]?.s || 'none';
 function counts(ms, date) { const sm = statusMap(date); const c = { run: 0, stop: 0, none: 0, total: ms.length }; for (const m of ms) c[sm[m.id]?.s || 'none']++; return c; }
 const prodOn = date => Object.values(S.prod[date] || {}).filter(Boolean);
 const sum = (a, f) => a.reduce((s, x) => s + (+f(x) || 0), 0);
-const openProblems = () => Object.values(S.problems).filter(p => p.status === 'open' || p.status === 'progress');
+const isOpenP = p => p.status === 'open' || p.status === 'progress' || p.status === 'waiting';
+const openProblems = () => Object.values(S.problems).filter(isOpenP);
 /* shifts & assignment */
 const nShifts = () => Math.min(3, Math.max(1, +settings().shifts || 2));
 const curShift = () => { const n = nShifts(), h = new Date().getHours(); if (n === 3) return h >= 22 || h < 6 ? 3 : h >= 14 ? 2 : 1; if (n === 2) return h >= 15 || h < 4 ? 2 : 1; return 1; };
@@ -220,7 +230,8 @@ function canStatus(m, date) {
 }
 function canProd(m) { const u = me(); if (!u || !m) return false; if (u.role === 'admin') return true; if (u.role === 'manager') return m.depId === u.depId; return (u.machineIds || []).includes(m.id); }
 function canReport(m) { const u = me(); if (!u || !m) return false; return u.role === 'admin' || m.depId === u.depId || (u.machineIds || []).includes(m.id); }
-function canManageProblem(p) { const u = me(); if (!u) return false; return u.role === 'admin' || (u.role === 'manager' && p.dep === u.depId); }
+function canManageProblem(p) { const u = me(); if (!u) return false; return u.role === 'admin' || u.role === 'maint' || (u.role === 'manager' && p.dep === u.depId); }
+const canFix = () => ['admin', 'maint'].includes(role());
 async function logAct(act, tgt) {
   const id = uid('l'); const d = today();
   try { await B.putDay('log', d, id, { id, at: nowISO(), by: session, act, tgt: String(tgt || '').slice(0, 160) }); } catch { }
@@ -235,11 +246,12 @@ const ICON = {
   reports: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm-1 7V3.5L18.5 9H13ZM8 17h2v-5H8v5Zm3 0h2v-7h-2v7Zm3 0h2v-3h-2v3Z"/>',
   admin: '<path d="M19.4 13a7.8 7.8 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.8 7.8 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5-2.2-1.6ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/>',
 };
+ICON.maint = '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>';
 ICON.shift = '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 10.4 4.2 2.5-.8 1.3L11 13V6h2v6.4Z"/>';
 const ic = n => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON[n] || ''}</svg>`;
 let cur = 'dashboard', viewFresh = true;
 const ROUTES = {};
-const ROLE_ROUTES = { operator: ['shift', 'problems'], manager: ['dashboard', 'problems', 'production', 'reports'], admin: ['dashboard', 'problems', 'production', 'reports', 'admin'] };
+const ROLE_ROUTES = { operator: ['shift', 'problems'], maint: ['maint', 'problems', 'dashboard'], manager: ['dashboard', 'problems', 'maint', 'production', 'reports'], admin: ['dashboard', 'problems', 'maint', 'production', 'reports', 'admin'] };
 const allowedRoutes = () => ROLE_ROUTES[role()] || ROLE_ROUTES.operator;
 const homeRoute = () => allowedRoutes()[0];
 function renderNav() {
@@ -292,10 +304,12 @@ function alertsHTML(al) {
 
 /* ---------- modal / toast / confirm ---------- */
 function modal(html, wide) {
-  const b = $('#modalBox'); b.className = 'modal-box' + (wide ? ' wide' : ''); b.innerHTML = html; $('#modal').hidden = false;
+  const b = $('#modalBox'); b.className = 'modal-box' + (wide ? ' wide' : ''); b.innerHTML = html; $('#modal').hidden = false; labelStacks(b);
   setTimeout(() => { const f = $('#modalBox [autofocus]'); f && f.focus(); }, 40);
   return b;
 }
+/* phone tables: each cell shows its column name (cards instead of rows) */
+function labelStacks(root) { $$('table.stack', root).forEach(tb => { const hs = [...tb.querySelectorAll('thead th')].map(h => h.textContent.trim()); tb.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { if (!td.dataset.l && hs[i]) td.dataset.l = hs[i]; })); }); }
 function closeModal() { while (mcharts.length) try { mcharts.pop().destroy(); } catch { } $('#modal').hidden = true; $('#modalBox').innerHTML = ''; }
 const mhead = (title, sub) => `<div class="mh2"><div><h3>${esc(title)}</h3>${sub ? `<div class="muted" style="font-size:13px">${esc(sub)}</div>` : ''}</div><button class="ibtn" data-close aria-label="close">✕</button></div>`;
 function toast(msg, kind) {
@@ -362,6 +376,7 @@ function renderView() {
   const ae = document.activeElement; const keepId = ae && v.contains(ae) && ae.id;
   v.innerHTML = ROUTES[cur].html();
   ROUTES[cur].after && ROUTES[cur].after();
+  labelStacks(v);
   if (!viewFresh) { window.scrollTo(0, y); if (keepId) { const e = document.getElementById(keepId); if (e) { e.focus(); if (e.setSelectionRange && e.type === 'search') e.setSelectionRange(e.value.length, e.value.length); } } }
   else v.style.animation = 'none', v.offsetHeight, v.style.animation = '';
   viewFresh = false;
@@ -371,7 +386,7 @@ function route() {
   if (me() && (!ROUTES[r] || !allowedRoutes().includes(r))) r = homeRoute();
   if (!ROUTES[r]) r = 'dashboard';
   if (me() && location.hash && location.hash.slice(1) !== r) { location.replace('#' + r); }
-  if (r !== cur) { cur = r; viewFresh = true; window.scrollTo(0, 0); }
+  if (r !== cur) { if (r === 'admin') UI.adm.tab = null; cur = r; viewFresh = true; window.scrollTo(0, 0); }
   if (ready && me()) { renderNav(); renderView(); }
 }
 

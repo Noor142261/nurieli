@@ -12,11 +12,12 @@ function repRange() {
   if (!pa) { pb = addDays(a, -1); pa = addDays(a, -n); }
   return { a, b, n, pa, pb };
 }
-function agg(a, b) {
-  const days = dayList(a, b), prod = days.flatMap(prodOn);
-  const r = { days, prod, qty: sum(prod, x => x.qty), rej: sum(prod, x => x.rej), byDep: {}, byM: {}, byDay: {}, down: 0, byReason: {}, stopDays: {}, downByM: {}, downByDep: {}, probs: [], pByM: {}, pByStatus: {}, pByDep: {}, updates: 0, runDays: 0, bySh: {} };
-  for (const x of prod) { r.byDep[x.dep] = (r.byDep[x.dep] || 0) + (+x.qty || 0); r.byDay[x.date] = (r.byDay[x.date] || 0) + (+x.qty || 0); const o = r.byM[x.m] ||= { q: 0, r: 0 }; o.q += +x.qty || 0; o.r += +x.rej || 0; r.bySh[x.sh || 1] = (r.bySh[x.sh || 1] || 0) + (+x.qty || 0); }
+function agg(a, b, dep) {
+  const days = dayList(a, b), prod = days.flatMap(prodOn).filter(x => !dep || x.dep === dep);
+  const r = { days, prod, qty: sum(prod, x => x.qty), rej: sum(prod, x => x.rej), byDep: {}, byM: {}, byDay: {}, down: 0, byReason: {}, stopDays: {}, downByM: {}, downByDep: {}, probs: [], pByM: {}, pByStatus: {}, pByDep: {}, updates: 0, runDays: 0, bySh: {}, byProd: {} };
+  for (const x of prod) { r.byDep[x.dep] = (r.byDep[x.dep] || 0) + (+x.qty || 0); r.byDay[x.date] = (r.byDay[x.date] || 0) + (+x.qty || 0); const o = r.byM[x.m] ||= { q: 0, r: 0 }; o.q += +x.qty || 0; o.r += +x.rej || 0; r.bySh[x.sh || 1] = (r.bySh[x.sh || 1] || 0) + (+x.qty || 0); const pl = prodLabel(x); r.byProd[pl] = (r.byProd[pl] || 0) + (+x.qty || 0); }
   for (const d of days) for (const e of Object.values(statusMap(d))) {
+    if (dep && e.dep !== dep) continue;
     r.updates++;
     if (e.s === 'run') r.runDays++;
     if (e.s !== 'stop') continue;
@@ -24,7 +25,7 @@ function agg(a, b) {
     const k = e.reason || 'other'; r.byReason[k] = (r.byReason[k] || 0) + h;
     r.stopDays[e.m] = (r.stopDays[e.m] || 0) + 1; r.downByM[e.m] = (r.downByM[e.m] || 0) + h; r.downByDep[e.dep] = (r.downByDep[e.dep] || 0) + h;
   }
-  r.probs = Object.values(S.problems).filter(p => p.at.slice(0, 10) >= a && p.at.slice(0, 10) <= b);
+  r.probs = Object.values(S.problems).filter(p => (!dep || p.dep === dep) && p.at.slice(0, 10) >= a && p.at.slice(0, 10) <= b);
   for (const p of r.probs) { r.pByM[p.m] = (r.pByM[p.m] || 0) + 1; r.pByStatus[p.status] = (r.pByStatus[p.status] || 0) + 1; r.pByDep[p.dep] = (r.pByDep[p.dep] || 0) + 1; }
   const res = r.probs.filter(p => p.resolvedAt);
   r.closed = res.length; r.mttr = res.length ? sum(res, p => (new Date(p.resolvedAt) - new Date(p.at)) / 36e5) / res.length : 0;
@@ -34,56 +35,64 @@ function agg(a, b) {
 function delta(cur, prev, goodUp) {
   if (!prev) return `<span class="muted">${esc(t('noPrev'))}</span>`;
   const d = (cur - prev) / prev * 100; const up = d >= 0; const good = goodUp ? up : !up;
-  return `<span style="color:${Math.abs(d) < .5 ? 'var(--ink3)' : good ? '#8ff3bd' : '#ff8a95'}" class="num">${up ? '▲' : '▼'} ${Math.abs(d).toFixed(1)}%</span> <span class="muted">${esc(t('vsPrev'))}</span>`;
+  return `<span class="num ${Math.abs(d) < .5 ? 'muted' : good ? 'dl-good' : 'dl-bad'}">${up ? '▲' : '▼'} ${Math.abs(d).toFixed(1)}%</span> <span class="muted">${esc(t('vsPrev'))}</span>`;
 }
 let REP = null;
+const sparkBars = (days, byDay) => { const vals = days.map(d => byDay[d] || 0), mx = Math.max(1, ...vals); return `<div class="spark">${vals.slice(-31).map(v => `<i style="height:${Math.max(4, v / mx * 100).toFixed(0)}%"></i>`).join('')}</div>`; };
 ROUTES.reports = {
   html() {
-    const u = UI.rep, R = repRange(), cur = agg(R.a, R.b), prev = agg(R.pa, R.pb); REP = { R, cur, prev, ws: workerStats(R.a, R.b, null) };
-    const deps = depList(), ms = machList();
+    const u = UI.rep, R = repRange(), dep = u.dep && S.deps[u.dep] ? u.dep : null;
     const per = ['day', 'week', 'month', 'custom'].map(k => `<button class="${u.per === k ? 'on' : ''}" data-act="repPer" data-id="${k}">${esc(t('per_' + k))}</button>`).join('');
     const ctl = u.per === 'custom' ? `${fld(t('from'), `<input type="date" class="in" data-ch="repF" data-k="from" value="${esc(R.a)}" max="${today()}">`)}${fld(t('to'), `<input type="date" class="in" data-ch="repF" data-k="to" value="${esc(R.b)}" max="${today()}">`)}` : fld(t(u.per === 'month' ? 'monthOf' : u.per === 'week' ? 'weekEnding' : 'date'), `<input type="date" class="in" data-ch="repF" data-k="anchor" value="${esc(u.anchor)}" max="${today()}">`);
-    const rowsM = ms.map(m => ({ m, q: cur.byM[m.id]?.q || 0, r: cur.byM[m.id]?.r || 0, sd: cur.stopDays[m.id] || 0, dh: cur.downByM[m.id] || 0, p: cur.pByM[m.id] || 0 }));
-    return ph(t('repTitle'), 'REPORTS', '', `<div class="seg">${per}</div>`) +
-      `<div class="filters gl">${ctl}<div class="tools" style="margin-inline-start:auto"><button class="btn" data-act="expXlsx">⬇ Excel</button><button class="btn" data-act="expPdf">⬇ PDF</button></div></div>
-      <div id="repBody">
-      <div class="pn gl" style="margin-bottom:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><b style="font:700 18px var(--fnum);letter-spacing:.12em">${esc(settings().factory || 'NURIELI')}</b> · ${esc(t('per_' + u.per))}<div class="num" style="font-size:20px;font-weight:700;margin-top:2px">${esc(fmtD(R.a))} – ${esc(fmtD(R.b))} ${esc(R.b.slice(0, 4))}</div></div><div class="muted" style="font-size:12.5px">${esc(t('comparedTo'))}: <span class="num">${esc(fmtD(R.pa))} – ${esc(fmtD(R.pb))}</span><br>${esc(t('generated'))}: <span class="num">${esc(fmtDT(nowISO()))}</span> · ${esc(me()?.name || '')}</div></div>
+    const range = `<span>${esc(fmtD(R.a))}${R.a !== R.b ? ' – ' + esc(fmtD(R.b)) : ''}</span>`;
+    const bar = `<div class="repbar"><div class="seg">${per}</div><div class="repctl">${ctl}</div><div class="muted" style="font-size:13px">${esc(t('comparedTo'))}: ${esc(fmtD(R.pa))} – ${esc(fmtD(R.pb))}</div></div>`;
+    if (!dep) {
+      REP = null;
+      const tot = agg(R.a, R.b), totP = agg(R.pa, R.pb);
+      const cards = depList().map(d => {
+        const c = agg(R.a, R.b, d.id), p = agg(R.pa, R.pb, d.id), nm = machList(d.id).length;
+        return `<button class="rdep gl" data-act="repDep" data-id="${esc(d.id)}"><div class="rdep-h">${depIcon(d.id, 'lg')}<div><b>${esc(depName(d.id))}</b><small>${nm} ${esc(t('machinesW'))}</small></div></div>
+          <div class="rdep-v"><b class="num">${fmtN(c.qty)}</b><span>${esc(t('units'))}</span></div><div class="rdep-d">${delta(c.qty, p.qty, true)}</div>
+          ${sparkBars(c.days, c.byDay)}
+          <div class="rdep-f"><span>${esc(t('downtime'))}: <b class="num">${fmtN(c.down)}</b> ${esc(t('hrs'))}</span><span>${esc(t('nav_problems'))}: <b class="num">${c.probs.length}</b></span></div>
+          <span class="rdep-go">${esc(t('openReport'))} ›</span></button>`;
+      }).join('');
+      return ph(t('repTitle'), 'REPORTS', range, '') + bar +
+        `<div class="rtot gl"><div><small>${esc(t('factoryTotal'))}</small><b class="num">${fmtN(tot.qty)}</b><span>${delta(tot.qty, totP.qty, true)}</span></div><div><small>${esc(t('downtime'))}</small><b class="num">${fmtN(tot.down)}<em>${esc(t('hrs'))}</em></b></div><div><small>${esc(t('probOpened'))}</small><b class="num">${tot.probs.length}</b></div><div><small>${esc(t('openNow'))}</small><b class="num">${openProblems().length}</b></div></div>
+        <h2 class="rsec">${esc(t('pickDepReport'))}</h2><div class="rdeps">${cards || `<div class="empty">${esc(t('noDeps'))}</div>`}</div>`;
+    }
+    const cur = agg(R.a, R.b, dep), prev = agg(R.pa, R.pb, dep), ws = workerStats(R.a, R.b, null, dep);
+    REP = { R, cur, prev, ws, dep };
+    const ms = machList(dep);
+    const rowsM = ms.map(m => ({ m, q: cur.byM[m.id]?.q || 0, sd: cur.stopDays[m.id] || 0, dh: cur.downByM[m.id] || 0, p: cur.pByM[m.id] || 0 }));
+    const pList = Object.entries(cur.byProd).sort((x, y) => y[1] - x[1]);
+    return `<div class="ph"><div><button class="btn sm" data-act="repDep" data-id="" style="margin-bottom:10px">‹ ${esc(t('allDeps'))}</button><h1 class="rdh">${depIcon(dep, 'lg')}<span>${esc(depName(dep))}</span></h1><p>${range}</p></div><div class="tools"><button class="btn" data-act="expXlsx">⬇ Excel</button><button class="btn" data-act="expPdf">⬇ PDF</button></div></div>` + bar +
+      `<div id="repBody">
       <div class="kpis">
         ${kpi('blue', t('totalProduced'), fmtN(cur.qty), delta(cur.qty, prev.qty, true))}
-        ${kpi('', t('machDaysRun'), cur.runDays, `${esc(t('ofReported', cur.updates))} · ${delta(cur.runDays, prev.runDays, true)}`)}
-        ${kpi('stop', t('downtime'), fmtN(cur.down) + '<small style="font-size:.45em"> ' + esc(t('hrs')) + '</small>', delta(cur.down, prev.down, false))}
         ${kpi('', t('avgDaily'), fmtN(cur.qty / Math.max(1, Object.keys(cur.byDay).length)), nShifts() > 1 ? [...Array(nShifts())].map((_, i) => `${esc(shName(i + 1))}: <span class="num">${fmtN(cur.bySh[i + 1] || 0)}</span>`).join(' · ') : esc(t('avgDailySub')))}
-        ${kpi('stop', t('probOpened'), cur.probs.length, delta(cur.probs.length, prev.probs.length, false))}
-        ${kpi('run', t('probClosed'), cur.closed, esc(t('stillOpen', (cur.pByStatus.open || 0) + (cur.pByStatus.progress || 0))))}
-        ${kpi('', t('mttr'), cur.closed ? fmtN(cur.mttr) + '<small style="font-size:.45em"> ' + esc(t('hrs')) + '</small>' : '—', esc(t('mttrSub')))}
-        ${kpi('none', t('openNow'), openProblems().length, esc(t('openNowSub')))}
+        ${kpi('stop', t('downtime'), fmtN(cur.down) + '<small style="font-size:.45em"> ' + esc(t('hrs')) + '</small>', delta(cur.down, prev.down, false))}
+        ${kpi('', t('mttr'), cur.closed ? fmtN(cur.mttr) + '<small style="font-size:.45em"> ' + esc(t('hrs')) + '</small>' : '—', esc(t('probOpenedN', cur.probs.length, cur.closed)))}
       </div>
       <div class="cols eq">
         <section class="pn gl"><h2>${esc(t('trend'))}<small>${esc(t('units'))}</small></h2><div class="fig"><canvas id="rTrend"></canvas></div></section>
-        <section class="pn gl"><h2>${esc(t('cmpDep'))}<small>${esc(t('units'))}</small></h2><div class="fig"><canvas id="rDep"></canvas></div></section>
-        <section class="pn gl"><h2>${esc(t('prodByMachine'))}<small>${esc(t('units'))}</small></h2><div class="fig tall"><canvas id="rMach"></canvas></div></section>
-        <section class="pn gl"><h2>${esc(t('downByReason'))}<small>${esc(t('hrs'))}</small></h2><div class="fig tall"><canvas id="rDown"></canvas></div></section>
-        <section class="pn gl"><h2>${esc(t('mostFailing'))}<small>${esc(t('probCount'))}</small></h2><div class="fig tall"><canvas id="rFail"></canvas></div></section>
-        <section class="pn gl"><h2>${esc(t('probByStatus'))}<small>${esc(t('probCount'))}</small></h2><div class="fig tall"><canvas id="rPs"></canvas></div></section>
+        <section class="pn gl"><h2>${esc(t('prodByMachine'))}<small>${esc(t('units'))}</small></h2><div class="fig"><canvas id="rMach"></canvas></div></section>
+        <section class="pn gl"><h2>${esc(t('prodByProduct'))}<small>${esc(t('units'))}</small></h2>${pList.length ? `<div class="pbars">${pList.map(([p, q]) => `<div><span>${esc(p)}</span><i style="width:${(q / pList[0][1] * 100).toFixed(1)}%"></i><b class="num">${fmtN(q)}</b></div>`).join('')}</div>` : `<div class="empty">${esc(t('noProdPeriod'))}</div>`}</section>
+        <section class="pn gl"><h2>${esc(t('downByReason'))}<small>${esc(t('hrs'))}</small></h2>${Object.keys(cur.byReason).length ? '<div class="fig"><canvas id="rDown"></canvas></div>' : `<div class="empty">${esc(t('noDowntime'))}</div>`}</section>
       </div>
-      <section class="pn gl" style="margin-bottom:14px"><h2>${esc(t('workersPerf'))}<small>${esc(t('allMachines'))}</small></h2>${workerBlock(REP.ws, 'rw')}</section>
-      <section class="pn gl" style="margin-bottom:14px"><h2>${esc(t('byDep'))}</h2><div class="tbl-w"><table class="stack"><thead><tr><th>${esc(t('department'))}</th><th class="n">${esc(t('produced'))}</th><th class="n">${esc(t('prevPeriod'))}</th><th class="n">${esc(t('change'))}</th><th class="n">${esc(t('downtime'))} (${esc(t('hrs'))})</th><th class="n">${esc(t('nav_problems'))}</th></tr></thead><tbody>${deps.map(d => { const c = cur.byDep[d.id] || 0, p = prev.byDep[d.id] || 0; return `<tr><td>${esc(depName(d.id))}</td><td class="n">${fmtN(c)}</td><td class="n muted">${fmtN(p)}</td><td class="n">${p ? ((c - p) / p * 100 >= 0 ? '+' : '') + ((c - p) / p * 100).toFixed(1) + '%' : '—'}</td><td class="n">${fmtN(cur.downByDep[d.id] || 0)}</td><td class="n">${cur.pByDep[d.id] || 0}</td></tr>`; }).join('')}<tr><td><b>${esc(t('factoryTotal'))}</b></td><td class="n"><b>${fmtN(cur.qty)}</b></td><td class="n muted">${fmtN(prev.qty)}</td><td class="n"><b>${prev.qty ? ((cur.qty - prev.qty) / prev.qty * 100).toFixed(1) + '%' : '—'}</b></td><td class="n"><b>${fmtN(cur.down)}</b></td><td class="n"><b>${cur.probs.length}</b></td></tr></tbody></table></div></section>
-      <section class="pn gl"><h2>${esc(t('byMachine'))}</h2><div class="tbl-w"><table class="stack"><thead><tr><th>${esc(t('machine'))}</th><th>${esc(t('department'))}</th><th class="n">${esc(t('produced'))}</th><th class="n">${esc(t('stopDays'))}</th><th class="n">${esc(t('downtime'))} (${esc(t('hrs'))})</th><th class="n">${esc(t('nav_problems'))}</th></tr></thead><tbody>${rowsM.map(r => `<tr class="cl" data-act="openMachine" data-id="${esc(r.m.id)}"><td>${esc(r.m.code)} · ${esc(r.m.name)}</td><td>${esc(depName(r.m.depId))}</td><td class="n">${fmtN(r.q)}</td><td class="n">${r.sd}</td><td class="n">${fmtN(r.dh)}</td><td class="n">${r.p}</td></tr>`).join('')}</tbody></table></div></section>
+      <section class="pn gl" style="margin-bottom:14px"><h2>${esc(t('workersPerf'))}</h2>${workerBlock(ws, 'rw')}</section>
+      <section class="pn gl"><h2>${esc(t('byMachine'))}</h2><div class="tbl-w"><table class="stack"><thead><tr><th>${esc(t('machine'))}</th><th class="n">${esc(t('produced'))}</th><th class="n">${esc(t('stopDays'))}</th><th class="n">${esc(t('downtime'))} (${esc(t('hrs'))})</th><th class="n">${esc(t('nav_problems'))}</th></tr></thead><tbody>${rowsM.map(r => `<tr class="cl" data-act="openMachine" data-id="${esc(r.m.id)}"><td><bdi class="num">${esc(r.m.code)}</bdi> · ${esc(r.m.name)}</td><td class="n">${fmtN(r.q)}</td><td class="n">${r.sd}</td><td class="n">${fmtN(r.dh)}</td><td class="n">${r.p}</td></tr>`).join('')}</tbody></table></div></section>
       </div>`;
   },
   after() {
-    if (!REP) return; const { cur, prev, R } = REP; const deps = depList();
-    const short = s => s.length > 22 ? s.slice(0, 21) + '…\u200E' : s; const rtl = lang !== 'en';
-    mkChart('rTrend', { type: R.n > 1 ? 'line' : 'bar', data: { labels: cur.days.map(fmtD), datasets: [{ label: t('produced'), data: cur.days.map(d => cur.byDay[d] || 0), borderColor: C.blue, backgroundColor: R.n > 1 ? 'rgba(51,140,237,.14)' : C.blue, fill: true, cubicInterpolationMode: 'monotone', borderWidth: 2, pointRadius: R.n > 31 ? 0 : 3, borderRadius: 4, maxBarThickness: 60 }] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxRotation: 0, autoSkip: true } }, y: { beginAtZero: true } } } });
-    mkChart('rDep', { type: 'bar', data: { labels: deps.map(d => depName(d.id)), datasets: [barDS(t('curPeriod'), deps.map(d => cur.byDep[d.id] || 0), C.blue), barDS(t('prevPeriod'), deps.map(d => prev.byDep[d.id] || 0), C.orange)] }, options: { plugins: { legend: { position: 'top', align: 'end' } }, scales: { x: { reverse: rtl }, y: { beginAtZero: true, position: rtl ? 'right' : 'left' } } } });
-    const mTop = Object.entries(cur.byM).sort((a, b) => b[1].q - a[1].q).slice(0, 12);
-    mkChart('rMach', { type: 'bar', data: { labels: mTop.map(([id]) => short(mLabel(id))), datasets: [barDS(t('produced'), mTop.map(x => x[1].q), C.blue, { borderSkipped: 'start', maxBarThickness: 22 })] }, options: { indexAxis: 'y', plugins: { legend: { display: false } }, interaction: { mode: 'nearest', axis: 'y', intersect: false }, scales: { x: { beginAtZero: true, reverse: rtl }, y: { position: rtl ? 'right' : 'left', grid: { display: false } } } } });
+    if (!REP) return; const { cur, R, ws, dep } = REP; const rtl = lang !== 'en';
+    const short = s => s.length > 22 ? s.slice(0, 21) + '…‎' : s;
+    mkChart('rTrend', { type: R.n > 1 ? 'line' : 'bar', data: { labels: cur.days.map(fmtD), datasets: [{ label: t('produced'), data: cur.days.map(d => cur.byDay[d] || 0), borderColor: C.blue, backgroundColor: R.n > 1 ? 'rgba(51,140,237,.14)' : C.blue, fill: true, cubicInterpolationMode: 'monotone', borderWidth: 2, pointRadius: R.n > 31 ? 0 : 3, borderRadius: 4, maxBarThickness: 60 }] }, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxRotation: 0, autoSkip: true } }, y: { beginAtZero: true, position: rtl ? 'right' : 'left' } } } });
+    const mm = machList(dep).map(m => [m, cur.byM[m.id]?.q || 0]).sort((a, b) => b[1] - a[1]);
+    mkChart('rMach', { type: 'bar', data: { labels: mm.map(([m]) => short(m.code + ' · ' + m.name)), datasets: [barDS(t('produced'), mm.map(x => x[1]), C.blue, { maxBarThickness: 22 })] }, options: { indexAxis: 'y', plugins: { legend: { display: false } }, interaction: { mode: 'nearest', axis: 'y', intersect: false }, scales: { x: { beginAtZero: true, reverse: rtl }, y: { position: rtl ? 'right' : 'left', grid: { display: false } } } } });
     const rs = Object.entries(cur.byReason).sort((a, b) => b[1] - a[1]);
-    mkChart('rDown', { type: 'bar', data: { labels: rs.map(([k]) => t('sr_' + k)), datasets: [barDS(t('downtime'), rs.map(x => x[1]), C.orange, { maxBarThickness: 22 })] }, options: { indexAxis: 'y', plugins: { legend: { display: false } }, interaction: { mode: 'nearest', axis: 'y', intersect: false }, scales: { x: { beginAtZero: true, reverse: rtl }, y: { position: rtl ? 'right' : 'left', grid: { display: false } } } } });
-    const fl = Object.entries(cur.pByM).sort((a, b) => b[1] - a[1] || (cur.stopDays[b[0]] || 0) - (cur.stopDays[a[0]] || 0)).slice(0, 10);
-    mkChart('rFail', { type: 'bar', data: { labels: fl.map(([id]) => short(mLabel(id))), datasets: [barDS(t('probCount'), fl.map(x => x[1]), C.violet, { maxBarThickness: 22 })] }, options: { indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: { afterLabel: c => t('stopDays') + ': ' + (cur.stopDays[fl[c.dataIndex][0]] || 0) } } }, interaction: { mode: 'nearest', axis: 'y', intersect: false }, scales: { x: { beginAtZero: true, reverse: rtl, ticks: { precision: 0 } }, y: { position: rtl ? 'right' : 'left', grid: { display: false } } } } });
-    if (REP.ws.length) workerCharts(REP.ws, 'rw');
-    mkChart('rPs', { type: 'bar', data: { labels: PSTAT.map(s => t('ps_' + s)), datasets: [barDS(t('probCount'), PSTAT.map(s => cur.pByStatus[s] || 0), [C.stop, C.warn, C.run, C.none], { maxBarThickness: 60 })] }, options: { plugins: { legend: { display: false } }, scales: { x: { reverse: rtl }, y: { beginAtZero: true, position: rtl ? 'right' : 'left', ticks: { precision: 0 } } } } });
+    if (rs.length) mkChart('rDown', { type: 'bar', data: { labels: rs.map(([k]) => t('sr_' + k)), datasets: [barDS(t('downtime'), rs.map(x => x[1]), C.orange, { maxBarThickness: 22 })] }, options: { indexAxis: 'y', plugins: { legend: { display: false } }, interaction: { mode: 'nearest', axis: 'y', intersect: false }, scales: { x: { beginAtZero: true, reverse: rtl }, y: { position: rtl ? 'right' : 'left', grid: { display: false } } } } });
+    if (ws.length) workerCharts(ws, 'rw');
   },
 };
 
@@ -99,17 +108,17 @@ async function saveFile(filename, blob) {
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 }
-const fileStamp = () => { const { R } = REP; return `NURIELI_${UI.rep.per}_${R.a}_${R.b}`; };
+const fileStamp = () => { const { R, dep } = REP; return `NURIELI_${dep ? (S.deps[dep]?.code || 'dep') + '_' : ''}${UI.rep.per}_${R.a}_${R.b}`; };
 async function expXlsx() {
   if (!REP) return; toast(t('preparing'));
   try { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'); } catch { return toast(t('exportErr'), 'bad'); }
   const { R, cur, prev } = REP, wb = XLSX.utils.book_new();
   const sheet = (name, rows) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = rows[0].map((_, i) => ({ wch: Math.min(40, Math.max(10, ...rows.map(r => String(r[i] ?? '').length + 2))) })); if (lang !== 'en') ws['!views'] = [{ RTL: true }]; XLSX.utils.book_append_sheet(wb, ws, name); };
   sheet(t('xSummary'), [[t('metric'), t('curPeriod'), t('prevPeriod')], [t('period'), `${R.a} – ${R.b}`, `${R.pa} – ${R.pb}`], [t('totalProduced'), cur.qty, prev.qty], ...[...Array(nShifts())].map((_, i) => [t('produced') + ' · ' + shName(i + 1), cur.bySh[i + 1] || 0, prev.bySh[i + 1] || 0]), [t('machDaysRun'), cur.runDays, prev.runDays], [t('downtime') + ' (' + t('hrs') + ')', cur.down, prev.down], [t('probOpened'), cur.probs.length, prev.probs.length], [t('probClosed'), cur.closed, prev.closed], [t('mttr') + ' (' + t('hrs') + ')', +cur.mttr.toFixed(1), +prev.mttr.toFixed(1)]]);
-  sheet(t('byDep'), [[t('department'), t('produced'), t('prevPeriod'), t('downtime') + ' (' + t('hrs') + ')', t('nav_problems')], ...depList().map(d => [depName(d.id), cur.byDep[d.id] || 0, prev.byDep[d.id] || 0, cur.downByDep[d.id] || 0, cur.pByDep[d.id] || 0])]);
-  sheet(t('byMachine'), [[t('code'), t('machine'), t('department'), t('produced'), t('stopDays'), t('downtime') + ' (' + t('hrs') + ')', t('nav_problems')], ...machList().map(m => [m.code, m.name, depName(m.depId), cur.byM[m.id]?.q || 0, cur.stopDays[m.id] || 0, cur.downByM[m.id] || 0, cur.pByM[m.id] || 0])]);
+  sheet(t('byDep'), [[t('department'), t('produced'), t('prevPeriod'), t('downtime') + ' (' + t('hrs') + ')', t('nav_problems')], ...depList().filter(d => !REP.dep || d.id === REP.dep).map(d => [depName(d.id), cur.byDep[d.id] || 0, prev.byDep[d.id] || 0, cur.downByDep[d.id] || 0, cur.pByDep[d.id] || 0])]);
+  sheet(t('byMachine'), [[t('code'), t('machine'), t('department'), t('produced'), t('stopDays'), t('downtime') + ' (' + t('hrs') + ')', t('nav_problems')], ...machList(REP.dep || null).map(m => [m.code, m.name, depName(m.depId), cur.byM[m.id]?.q || 0, cur.stopDays[m.id] || 0, cur.downByM[m.id] || 0, cur.pByM[m.id] || 0])]);
   sheet(t('xProd'), [[t('date'), t('shift'), t('time'), t('department'), t('code'), t('machine'), t('operator'), t('product'), t('detail'), t('qty'), t('notes')], ...cur.prod.sort((a, b) => (a.at || '').localeCompare(b.at || '')).map(x => [x.date, x.sh || 1, fmtT(x.at), depName(x.dep), S.machines[x.m]?.code || '', S.machines[x.m]?.name || '', x.op, x.product, x.var ? `${x.varL || ''} ${x.var}`.trim() : '', x.qty, x.notes || ''])]);
-  const st = []; for (const d of cur.days) for (const e of Object.values(statusMap(d))) st.push([d, e.sh || 1, fmtT(e.at), depName(e.dep), S.machines[e.m]?.code || '', S.machines[e.m]?.name || '', t('st_' + e.s), e.s === 'stop' ? t('sr_' + (e.reason || 'other')) : '', e.downH || 0, e.op || '', uName(e.by), e.notes || '']);
+  const st = []; for (const d of cur.days) for (const e of Object.values(statusMap(d))) if (!REP.dep || e.dep === REP.dep) st.push([d, e.sh || 1, fmtT(e.at), depName(e.dep), S.machines[e.m]?.code || '', S.machines[e.m]?.name || '', t('st_' + e.s), e.s === 'stop' ? t('sr_' + (e.reason || 'other')) : '', e.downH || 0, e.op || '', uName(e.by), e.notes || '']);
   sheet(t('xStatus'), [[t('date'), t('shift'), t('time'), t('department'), t('code'), t('machine'), t('status'), t('stopReason'), t('downH'), t('operator'), t('updatedBy'), t('notes')], ...st]);
   sheet(t('nav_problems'), [['#', t('dateTime'), t('department'), t('machine'), t('ptype'), t('severity'), t('status'), t('reporter'), t('assignee'), t('pdesc'), t('resolvedAt')], ...cur.probs.map(p => [p.no, p.at.replace('T', ' ').slice(0, 16), depName(p.dep), mLabel(p.m), t('pt_' + p.type), t('sev_' + p.sev), t('ps_' + p.status), p.reporter, p.assignee || '', p.desc, (p.resolvedAt || '').replace('T', ' ').slice(0, 16)])]);
   sheet(t('workersPerf').slice(0, 31), [[t('worker'), t('shiftsCount'), t('hoursWorked'), t('produced'), t('avgPerHour')], ...REP.ws.map(o => [o.name, o.shifts, +o.h.toFixed(1), o.q, +o.avg.toFixed(2)])]);
@@ -141,26 +150,54 @@ async function expPdf() {
 function shotEl(node) { return html2canvas(node, { scale: 2, backgroundColor: '#070a10', logging: false }); }
 
 /* ---- Admin ---- */
+/* admin home is a set of tiles; each opens its own section. Add a tile here to add a section. */
+const ADM_TILES = [
+  { k: 'deps', ic: 'factory', n: () => depList().length },
+  { k: 'machines', ic: 'cnc', n: () => machList().length },
+  { k: 'users', ic: 'users', n: () => Object.values(S.users).filter(u => !u.owner).length },
+  { k: 'log', ic: 'log', n: () => '' },
+  { k: 'settings', ic: 'gear', n: () => '' },
+];
+const ADM_IC = { users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.7.2 4.6 1.9 5.3 4.9"/>', log: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>' };
+const admIco = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ADM_IC[k] || DEP_ICONS[k] || ''}</svg>`;
+const roleChip = r => `<span class="chip rc-${esc(r)}">${esc(t('role_' + r))}</span>`;
 ROUTES.admin = {
   html() {
     const a = UI.adm;
-    const tabs = ['deps', 'machines', 'users', 'log', 'settings'].map(k => `<button class="${a.tab === k ? 'on' : ''}" data-act="admTab" data-id="${k}">${esc(t('adm_' + k))}</button>`).join('');
+    if (!a.tab) {
+      const nd = depList().length, nm = machList().length, na = machList().filter(m => workersOf(m.id).length).length;
+      const hint = !nd ? t('step1') : !nm ? t('step2') : na < nm ? t('step3', na, nm) : '';
+      return ph(t('admTitle'), 'ADMIN', esc(t('admSub')), '') + (hint ? `<div class="pn gl adm-hint">💡 ${esc(hint)}</div>` : '') +
+        `<div class="atiles">${ADM_TILES.map(x => { const n = x.n(); return `<button class="atile gl" data-act="admTab" data-id="${x.k}"><span class="at-ic">${admIco(x.ic)}</span><b>${esc(t('adm_' + x.k))}</b><small>${esc(t('admd_' + x.k))}</small>${n !== '' ? `<em class="num">${n}</em>` : ''}</button>`; }).join('')}</div>`;
+    }
+    const back = `<button class="btn sm" data-act="admTab" data-id="" style="margin-bottom:10px">‹ ${esc(t('admTitle'))}</button>`;
+    const head = (title, btn) => `<div class="ph"><div>${back}<h1>${esc(title)}</h1></div><div class="tools">${btn || ''}</div></div>`;
+    const actions = (form, del, id, canDel = true) => `<div class="acard-a"><button class="btn sm" data-act="${form}" data-id="${esc(id)}">${esc(t('edit'))}</button>${canDel ? `<button class="btn sm danger" data-act="${del}" data-id="${esc(id)}">${esc(t('delete'))}</button>` : ''}</div>`;
+    if (a.tab === 'deps') return head(t('adm_deps'), `<button class="btn pri" data-act="depForm">＋ ${esc(t('addDep'))}</button>`) +
+      `<div class="acards">${depList().map(d => `<div class="acard gl"><div class="acard-h">${depIcon(d.id, 'lg') || '<span class="dicon lg"></span>'}<div><b>${esc(depName(d.id))}</b><small><bdi class="num">${esc(d.code)}</bdi> · ${machList(d.id).length} ${esc(t('machinesW'))}</small></div></div>
+        <div class="acard-b"><span>עברית: ${esc(d.name?.he || '—')}</span><span>العربية: ${esc(d.name?.ar || '—')}</span><span>English: ${esc(d.name?.en || '—')}</span></div>${actions('depForm', 'delDep', d.id)}</div>`).join('') || `<div class="empty">${esc(t('noDeps'))}</div>`}</div>`;
+    if (a.tab === 'machines') {
+      const ms = Object.values(S.machines).sort((x, y) => depOrder(x.depId) - depOrder(y.depId) || (x.code || '').localeCompare(y.code || '', 'en', { numeric: true }));
+      return head(t('adm_machines'), `<button class="btn pri" data-act="machForm">＋ ${esc(t('addMachine'))}</button>`) +
+        `<div class="acards">${ms.map(m => `<div class="acard gl ${m.active === false ? 'off' : ''}"><div class="acard-h">${depIcon(m.depId, 'lg')}<div><b><bdi class="num">${esc(m.code)}</bdi> · ${esc(m.name)}</b><small>${esc(depName(m.depId))} · ${esc(t('shiftsCount'))}: <span class="num">${m.shifts || nShifts()}</span>${m.active === false ? ' · ' + esc(t('inactive')) : ''}</small></div></div>
+          <div class="acard-b"><div>${(m.products || []).map(p => `<span class="tag">${esc(p)}</span>`).join(' ') || `<span class="muted">${esc(t('noProducts'))}</span>`}</div>${m.varLabel ? `<span class="muted">＋ ${esc(m.varLabel)}${(m.varOpts || []).length ? ': ' + esc(m.varOpts.join(' / ')) : ''}</span>` : ''}<span>👷 ${esc(workersOf(m.id).map(u => u.name).join(', ') || '—')}</span></div>${actions('machForm', 'delMach', m.id)}</div>`).join('') || `<div class="empty">${esc(t('noMachines'))}</div>`}</div>`;
+    }
+    if (a.tab === 'users') {
+      const us = Object.values(S.users).sort((x, y) => (y.owner ? 1 : 0) - (x.owner ? 1 : 0) || ROLES.indexOf(x.role) - ROLES.indexOf(y.role) || (x.name || '').localeCompare(y.name || ''));
+      return head(t('adm_users'), `<button class="btn pri" data-act="userForm">＋ ${esc(t('addUser'))}</button>`) +
+        `<div class="acards">${us.map(u => `<div class="acard gl ${u.active === false ? 'off' : ''}"><div class="acard-h"><span class="uav">${esc((u.name || '?').trim().charAt(0).toUpperCase())}</span><div><b>${esc(u.name)}</b><small><bdi dir="ltr">${esc(u.username)}</bdi>${u.active === false ? ' · ' + esc(t('inactive')) : ''}</small></div>${roleChip(u.owner ? 'admin' : u.role)}</div>
+          <div class="acard-b">${u.depId ? `<span>${depIcon(u.depId, 'sm')} ${esc(depName(u.depId))}</span>` : ''}${(u.machineIds || []).length ? `<div>${u.machineIds.map(id => S.machines[id]).filter(Boolean).map(m => `<span class="tag"><bdi>${esc(m.code)}</bdi> · ${esc(m.name)}</span>`).join(' ')}</div>` : ''}</div>${actions('userForm', 'delUser', u.id, u.id !== session && !u.owner)}</div>`).join('')}</div><p class="note">${esc(t('rolesNote'))}</p>`;
+    }
     let body = '';
-    if (a.tab === 'deps') body = `<section class="pn gl"><h2>${esc(t('adm_deps'))}<button class="btn pri sm" data-act="depForm">＋ ${esc(t('addDep'))}</button></h2><div class="tbl-w"><table class="stack"><thead><tr><th>${esc(t('code'))}</th><th>עברית</th><th>العربية</th><th>English</th><th class="n">${esc(t('machinesW'))}</th><th></th></tr></thead><tbody>${depList().map(d => `<tr><td class="num"><span style="display:inline-flex;align-items:center;gap:8px">${depIcon(d.id, 'sm')}${esc(d.code)}</span></td><td>${esc(d.name?.he)}</td><td>${esc(d.name?.ar)}</td><td>${esc(d.name?.en)}</td><td class="n">${machList(d.id).length}</td><td style="white-space:nowrap"><button class="btn sm" data-act="depForm" data-id="${esc(d.id)}">${esc(t('edit'))}</button> <button class="btn sm danger" data-act="delDep" data-id="${esc(d.id)}">${esc(t('delete'))}</button></td></tr>`).join('') || `<tr><td colspan="6" class="empty">${esc(t('noDeps'))}</td></tr>`}</tbody></table></div></section>`;
-    if (a.tab === 'machines') body = `<section class="pn gl"><h2>${esc(t('adm_machines'))}<button class="btn pri sm" data-act="machForm">＋ ${esc(t('addMachine'))}</button></h2><div class="tbl-w"><table class="stack"><thead><tr><th>${esc(t('code'))}</th><th>${esc(t('machineName'))}</th><th>${esc(t('department'))}</th><th>${esc(t('machProducts'))}</th><th>${esc(t('assignedWorkers'))}</th><th>${esc(t('active'))}</th><th></th></tr></thead><tbody>${Object.values(S.machines).sort((x, y) => depOrder(x.depId) - depOrder(y.depId) || (x.code || '').localeCompare(y.code || '', 'en', { numeric: true })).map(m => `<tr><td class="num">${esc(m.code)}</td><td>${esc(m.name)}</td><td>${esc(depName(m.depId))}</td><td>${(m.products || []).length ? (m.products || []).map(p => `<span class="tag">${esc(p)}</span>`).join(' ') : `<span class="muted">—</span>`}${m.varLabel ? `<div class="muted" style="font-size:12px;margin-top:4px">＋ ${esc(m.varLabel)}${(m.varOpts || []).length ? ': ' + esc(m.varOpts.join(' / ')) : ''}</div>` : ''}</td><td>${esc(workersOf(m.id).map(u => u.name).join(', ') || '—')}</td><td>${m.active === false ? `<span class="chip ps-closed">${esc(t('no'))}</span>` : `<span class="chip ps-resolved">${esc(t('yes'))}</span>`}</td><td style="white-space:nowrap"><button class="btn sm" data-act="machForm" data-id="${esc(m.id)}">${esc(t('edit'))}</button> <button class="btn sm danger" data-act="delMach" data-id="${esc(m.id)}">${esc(t('delete'))}</button></td></tr>`).join('') || `<tr><td colspan="7" class="empty">${esc(t('noMachines'))}</td></tr>`}</tbody></table></div></section>`;
-    if (a.tab === 'users') body = `<section class="pn gl"><h2>${esc(t('adm_users'))}<button class="btn pri sm" data-act="userForm">＋ ${esc(t('addUser'))}</button></h2><div class="tbl-w"><table class="stack"><thead><tr><th>${esc(t('fullName'))}</th><th>${esc(t('username'))}</th><th>${esc(t('role'))}</th><th>${esc(t('department'))}</th><th>${esc(t('myMachines'))}</th><th>${esc(t('active'))}</th><th></th></tr></thead><tbody>${Object.values(S.users).sort((x, y) => ROLES.indexOf(x.role) - ROLES.indexOf(y.role) || (x.name || '').localeCompare(y.name || '')).map(u => `<tr><td>${esc(u.name)}</td><td class="num">${esc(u.username)}</td><td>${esc(t('role_' + u.role))}</td><td>${u.depId ? esc(depName(u.depId)) : '—'}</td><td class="num">${(u.machineIds || []).map(id => esc(S.machines[id]?.code || '')).join(', ') || '—'}</td><td>${u.active === false ? `<span class="chip ps-closed">${esc(t('no'))}</span>` : `<span class="chip ps-resolved">${esc(t('yes'))}</span>`}</td><td style="white-space:nowrap"><button class="btn sm" data-act="userForm" data-id="${esc(u.id)}">${esc(t('edit'))}</button> ${u.id !== session ? `<button class="btn sm danger" data-act="delUser" data-id="${esc(u.id)}">${esc(t('delete'))}</button>` : ''}</td></tr>`).join('')}</tbody></table></div><p class="note">${esc(t('rolesNote'))}</p></section>`;
     if (a.tab === 'log') {
       const all = Object.values(S.log).flatMap(d => Object.values(d)).filter(Boolean).sort((x, y) => y.at.localeCompare(x.at));
       const q = a.logQ.toLowerCase(); const list = all.filter(l => !q || [uName(l.by), t('act_' + l.act), l.tgt].join(' ').toLowerCase().includes(q)).slice(0, 400);
-      body = `<section class="pn gl"><h2>${esc(t('adm_log'))}<small>${all.length}</small></h2><div style="margin-bottom:12px;max-width:360px">${fld(t('search'), `<input type="search" id="logQ" class="in" data-in="logQ" value="${esc(a.logQ)}">`)}</div><div class="tbl-w"><table class="stack"><thead><tr><th>${esc(t('dateTime'))}</th><th>${esc(t('user'))}</th><th>${esc(t('action'))}</th><th>${esc(t('details'))}</th></tr></thead><tbody>${list.map(l => `<tr><td class="num" style="white-space:nowrap">${esc(fmtDT(l.at))}</td><td>${esc(uName(l.by))}</td><td>${esc(t('act_' + l.act))}</td><td class="muted">${esc(l.tgt)}</td></tr>`).join('') || `<tr><td colspan="4" class="empty">—</td></tr>`}</tbody></table></div></section>`;
+      return head(t('adm_log')) + `<section class="pn gl"><h2>${esc(t('adm_log'))}<small>${all.length}</small></h2><div style="margin-bottom:12px;max-width:360px">${fld(t('search'), `<input type="search" id="logQ" class="in" data-in="logQ" value="${esc(a.logQ)}">`)}</div><div class="tbl-w"><table class="stack"><thead><tr><th>${esc(t('dateTime'))}</th><th>${esc(t('user'))}</th><th>${esc(t('action'))}</th><th>${esc(t('details'))}</th></tr></thead><tbody>${list.map(l => `<tr><td class="num" style="white-space:nowrap">${esc(fmtDT(l.at))}</td><td>${esc(uName(l.by))}</td><td>${esc(t('act_' + l.act))}</td><td class="muted">${esc(l.tgt)}</td></tr>`).join('') || `<tr><td colspan="4" class="empty">—</td></tr>`}</tbody></table></div></section>`;
     }
-    if (a.tab === 'settings') { const s = settings(); body = `<div class="cols eq"><section class="pn gl"><h2>${esc(t('logoAndName'))}</h2><div class="logo-prev"><div class="logo-slot"></div><div style="display:flex;flex-direction:column;gap:8px"><label class="btn">${esc(t('uploadLogo'))}<input type="file" accept="image/*" id="logoIn" hidden></label>${s.logo ? `<button class="btn danger sm" data-act="rmLogo">${esc(t('removeLogo'))}</button>` : ''}</div></div><p class="note">${esc(t('logoNote'))}</p>
+    if (a.tab === 'settings') { const s = settings(); return head(t('adm_settings')) + `<div class="cols eq"><section class="pn gl"><h2>${esc(t('logoAndName'))}</h2><div class="logo-prev"><div class="logo-slot"></div><div style="display:flex;flex-direction:column;gap:8px"><label class="btn">${esc(t('uploadLogo'))}<input type="file" accept="image/*" id="logoIn" hidden></label>${s.logo ? `<button class="btn danger sm" data-act="rmLogo">${esc(t('removeLogo'))}</button>` : ''}</div></div><p class="note">${esc(t('logoNote'))}</p>
       <form id="setF" class="grid2" style="margin-top:14px">${fld(t('factoryName'), `<input class="in" name="factory" value="${esc(s.factory || 'NURIELI')}">`)}${fld(t('shiftH'), `<input type="number" class="in" name="shiftH" min="1" max="24" step="0.5" value="${esc(s.shiftH || 9)}">`)}${fld(t('shiftsN'), `<select class="in" name="shifts">${[1, 2, 3].map(n => opt(n, n, nShifts())).join('')}</select>`)}<div class="full"><button class="btn pri" type="submit">${esc(t('save'))}</button></div></form></section>
       <section class="pn gl"><h2>${esc(t('dataMgmt'))}</h2><p class="muted" style="margin-top:0">${esc(t(B.mode !== 'local' ? 'modeDbNote' : 'modeLocalNote'))}</p>${me()?.owner ? `<form id="ownF" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px">\${fld(t('ownerPinNew'), \`<input class="in" name="p1" type="password" inputmode="numeric" minlength="4" required dir="ltr" autocomplete="new-password">\`)}<button class="btn" type="submit">\${esc(t('save'))}</button></form>` : ''}<div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start"><button class="btn" data-act="backup">⬇ ${esc(t('backup'))}</button>${me()?.owner ? `<button class="btn" data-act="loadDemoAdmin">${esc(t('loadDemo'))}</button>` : ''}<button class="btn danger" data-act="wipe">${esc(t('wipe'))}</button></div><div class="prog" id="wprog" hidden><i style="width:0"></i></div></section></div>`; }
-    const nd = depList().length, nm = machList().length, ops = Object.values(S.users).filter(u => u.role === 'operator'), nw = ops.length, na = machList().filter(m => workersOf(m.id).length).length;
-    const step = (n, k, done, cnt, sub) => `<button class="step ${done ? 'done' : ''} ${a.tab === k ? 'on' : ''}" data-act="admTab" data-id="${k}"><i>${done ? '✓' : n}</i><span><b>${esc(t('adm_' + k))}</b><small>${sub}</small></span><em class="num">${cnt}</em></button>`;
-    const steps = `<div class="steps">${step(1, 'deps', nd > 0, nd, esc(t('step1')))}${step(2, 'machines', nm > 0, nm, esc(t('step2')))}${step(3, 'users', na > 0 && na === nm, `${nw}`, esc(t('step3', na, nm)))}</div>`;
-    return ph(t('admTitle'), 'ADMIN', esc(t('admSub')), '') + steps + `<div class="tabs">${tabs}</div>` + body;
+    return '';
   },
   after() {
     const li = $('#logoIn'); if (li) li.onchange = async () => { const f = li.files[0]; if (!f) return; try { const d = await imgToData(f, 600); await B.setSettings({ logo: d }); toast(t('saved'), 'ok'); logAct('settings', 'logo'); } catch { toast(t('imgErr'), 'bad'); } };
@@ -239,7 +276,7 @@ function userForm(id) {
     e.preventDefault();
     const username = F.username.value.trim().toLowerCase();
     if (Object.values(S.users).some(x => x.username === username && x.id !== id)) return toast(t('userTaken'), 'bad');
-    if (F.role.value !== 'admin' && !F.dep.value) return toast(t('depReqRole'), 'bad');
+    if (!['admin', 'maint'].includes(F.role.value) && !F.dep.value) return toast(t('depReqRole'), 'bad');
     if (id === session && (F.role.value !== 'admin' || !F.active.checked)) return toast(t('selfLock'), 'bad');
     const nid = id || uid('u-');
     const rec = { ...u, id: nid, name: F.name.value.trim(), username, role: F.role.value, depId: F.dep.value || null, machineIds: F.role.value === 'operator' ? $$('#umach input:checked', b).map(i => i.value) : [], active: F.active.checked };

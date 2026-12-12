@@ -51,7 +51,6 @@ ROUTES.dashboard = {
     }).join('');
     const canUpd = role() !== 'operator';
     return `<div class="andon-top">
-        <div class="andon-t"><h1>ANDON</h1><span>${esc(fmtDL(date))}</span></div>
         <div class="andon-sum">
           <div class="as run"><b class="num">${c.run}</b><span>${esc(t('st_run'))}</span></div>
           ${multi ? `<div class="as part"><b class="num">${c.part}</b><span>${esc(t('st_part'))}</span></div>` : ''}
@@ -62,24 +61,24 @@ ROUTES.dashboard = {
         <div class="tools"><input type="date" class="in" style="width:auto" data-ch="andonDate" value="${esc(date)}" max="${T}" aria-label="${esc(t('viewDate'))}">${isT ? '' : `<button class="btn" data-act="andonToday">${esc(t('backToday'))}</button>`}${canUpd ? `<button class="btn pri" data-act="statusForm">${esc(t('dailyUpdate'))}</button>` : ''}<button class="btn" data-act="fullscreen" aria-label="${esc(t('fullscreen'))}">⛶</button></div>
       </div>
       ${isT ? '' : `<div class="pn gl" style="margin-bottom:14px;border-color:rgba(251,179,21,.45)">⏱ ${esc(t('histMode', fmtDL(date)))}</div>`}
-      <div class="legend andon-lg"><span><i class="sw run"></i>${esc(t('lg_run'))}</span><span><i class="sw stop"></i>${esc(t('lg_stop'))}</span><span><i class="sw none"></i>${esc(t('lg_none'))}</span>${multi ? `<span><i class="sw part"></i>${esc(t('lg_part'))}</span>` : ''}</div>
+      <div class="lgd" aria-label="legend"><span class="lp run"><i></i>${esc(t('lgs_run'))}</span><span class="lp stop"><i></i>${esc(t('lgs_stop'))}</span><span class="lp none"><i></i>${esc(t('lgs_none'))}</span>${multi ? `<span class="lp part"><i></i>${esc(t('lgs_part'))}</span>` : ''}</div>
       <div class="andon">${deps || `<div class="empty">${esc(t('noDeps'))}</div>`}</div>`;
   },
 };
 
 /* ---- worker statistics: hours from shift status reports, units from production reports ---- */
 const splitOps = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
-function workerStats(a, b, mid) {
+function workerStats(a, b, mid, dep) {
   const H = +settings().shiftH || 9, W = {};
   const w = n => W[n] ||= { name: n, h: 0, q: 0, shifts: 0 };
   for (const d of dayList(a, b)) {
     const last = {};
-    for (const e of Object.values(S.status[d] || {})) { if (!e || (mid && e.m !== mid)) continue; const k = e.m + '|' + (e.sh || 1); if (!last[k] || e.at > last[k].at) last[k] = e; }
+    for (const e of Object.values(S.status[d] || {})) { if (!e || (mid && e.m !== mid) || (dep && e.dep !== dep)) continue; const k = e.m + '|' + (e.sh || 1); if (!last[k] || e.at > last[k].at) last[k] = e; }
     for (const e of Object.values(last)) {
       const hrs = e.s === 'run' ? H : Math.max(0, H - (+e.downH || 0)); if (!hrs) continue;
       for (const n of splitOps(e.op)) { const o = w(n); o.h += hrs; o.shifts++; }
     }
-    for (const x of prodOn(d)) if (!mid || x.m === mid) { const ns = splitOps(x.op); for (const n of ns) w(n).q += (+x.qty || 0) / ns.length; }
+    for (const x of prodOn(d)) if ((!mid || x.m === mid) && (!dep || x.dep === dep)) { const ns = splitOps(x.op); for (const n of ns) w(n).q += (+x.qty || 0) / ns.length; }
   }
   return Object.values(W).map(o => ({ ...o, q: Math.round(o.q), avg: o.h ? o.q / o.h : 0 })).filter(o => o.h || o.q).sort((x, y) => y.q - x.q);
 }

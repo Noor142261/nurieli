@@ -104,7 +104,7 @@ const FB = {
   },
   /* demo factory: also creates the demo workers' sign-in accounts */
   async loadDemo(data, prog) {
-    const pinOf = r => r === 'admin' ? '1234' : r === 'manager' ? '1111' : '2222';
+    const pinOf = r => r === 'admin' ? '1234' : r === 'manager' ? '1111' : r === 'maint' ? '3333' : '2222';
     const users = Object.values(data.users);
     const jobs = [];
     for (const c of ['deps', 'machines', 'problems']) for (const [id, v] of Object.entries(data[c])) jobs.push([c + '/' + id, v]);
