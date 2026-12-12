@@ -29,6 +29,7 @@ function applyLang() {
   $$('[data-i]').forEach(e => e.textContent = t(e.dataset.i));
   const ls = $('#langSel'); if (ls) ls.value = lang;
   if (window.Chart) Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  if (window.renderInstall) renderInstall();
 }
 
 /* ---------- state ---------- */

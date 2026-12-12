@@ -448,3 +448,21 @@ td.n,th.n{text-align:end;font-family:var(--fnum);font-variant-numeric:tabular-nu
 th.n{font-family:var(--ftxt)}
 .dicon{display:inline-flex;align-items:center;justify-content:center}.dicon svg{flex:none;width:68%;height:68%}
 .dicon svg{width:20px!important;height:20px!important}.dicon.sm svg{width:15px!important;height:15px!important}.dicon.lg svg{width:36px!important;height:36px!important}
+/* install bar */
+.instbar{position:relative;z-index:25;display:flex;align-items:center;gap:10px;padding:8px max(2vw,12px);padding-top:max(8px,env(safe-area-inset-top));background:linear-gradient(90deg,#123a7a,#1f6fe0);color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.instbar img{width:38px;height:38px;border-radius:9px;flex:none}
+.instbar div{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.instbar b{font-size:14.5px}.instbar small{font-size:12px;opacity:.85}
+.instbar .btn{background:#fff!important;color:#0b2a66!important;border-color:#fff!important;box-shadow:none;font-weight:700}
+.instbar .btn svg{width:16px;height:16px}
+.instbar .ibtn{width:34px;height:34px;background:transparent!important;border-color:rgba(255,255,255,.35);color:#fff}
+body.has-inst .top{padding-top:10px}
+.isteps{display:flex;flex-direction:column;gap:12px}
+.istep{display:grid;grid-template-columns:32px 52px 1fr;gap:12px;align-items:center;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
+.istep em{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--fnum);font-style:normal;background:var(--blue);color:#fff}
+.istep .iic{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line2);color:var(--blue)}
+.istep .iic svg{width:28px;height:28px}
+.istep p{margin:0;font-size:15px;font-weight:500}
+.iarrow{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:16px;color:var(--blue);font-size:13px;font-weight:600;animation:iBounce 1.4s ease-in-out infinite}
+.iarrow svg{width:30px;height:30px}
+@keyframes iBounce{50%{transform:translateY(6px)}}

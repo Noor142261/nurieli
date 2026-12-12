@@ -1,6 +1,7 @@
 /* Translations: English · עברית · العربية */
 window.NI18N = {
 en: {
+instTitle:"Install the NURIELI app",instSub:"Opens full-screen from your home screen, like any app",instSubIos:"Add it to your home screen — takes 10 seconds",instBtn:"Install",instDone:"App installed ✓",instIosSafari:"Open this page in Safari first (copy the link and paste it in Safari).",instIos1:"Tap the Share button at the bottom of Safari",instIos2:"Scroll down and tap “Add to Home Screen”",instAdd:"Add",instIos3:"Tap “Add” at the top — the NURIELI icon appears on your home screen",instAnd1:"Tap the ⋮ menu at the top of Chrome",instAnd2:"Tap “Install app” (or “Add to Home screen”)",instAnd3:"Confirm — the NURIELI icon appears on your home screen",instArrow:"The Share button is here, at the bottom of the screen",
 skin_duo:"Dark + light cards",skin_light:"Light",skin_dark:"Dark",
 skinLight:"Light look",skinDark:"Dark look",
 signingIn:"Signing in…",
@@ -54,6 +55,7 @@ setupIntro:'The database is empty. Load a realistic demo factory to explore the 
 dbErr:'Database error', dbSlow:'The shared database is not answering yet.', useLocal:'Continue in local mode', storageFull:'Browser storage is full — remove photos or old data', noWrite:'Your access to this app is read-only — ask the owner for edit access', quota:'Database is full', saveErr:'Could not save',
 },
 he: {
+instTitle:"התקנת אפליקציית נוריאלי",instSub:"נפתחת במסך מלא מהמסך הראשי, כמו כל אפליקציה",instSubIos:"הוסף למסך הבית — לוקח 10 שניות",instBtn:"התקנה",instDone:"האפליקציה הותקנה ✓",instIosSafari:"פתח קודם את הדף ב-Safari (העתק את הקישור והדבק ב-Safari).",instIos1:"לחץ על כפתור השיתוף בתחתית Safari",instIos2:"גלול למטה ולחץ \"הוסף למסך הבית\"",instAdd:"הוסף",instIos3:"לחץ \"הוסף\" למעלה — האייקון של נוריאלי יופיע במסך הבית",instAnd1:"לחץ על התפריט ⋮ למעלה ב-Chrome",instAnd2:"לחץ \"התקנת אפליקציה\" (או \"הוספה למסך הבית\")",instAnd3:"אשר — האייקון של נוריאלי יופיע במסך הבית",instArrow:"כפתור השיתוף נמצא כאן, בתחתית המסך",
 skin_duo:"כהה + כרטיסים בהירים",skin_light:"בהיר",skin_dark:"כהה",
 skinLight:"מראה בהיר",skinDark:"מראה כהה",
 signingIn:"מתחבר…",
@@ -107,6 +109,7 @@ setupIntro:'מסד הנתונים ריק. טען מפעל הדגמה מציאו�
 dbErr:'שגיאת מסד נתונים', dbSlow:'מסד הנתונים המשותף עדיין לא עונה.', useLocal:'המשך במצב מקומי', storageFull:'אחסון הדפדפן מלא — הסר תמונות או נתונים ישנים', noWrite:'הגישה שלך לאפליקציה היא לצפייה בלבד — בקש מהבעלים הרשאת עריכה', quota:'מסד הנתונים מלא', saveErr:'השמירה נכשלה',
 },
 ar: {
+instTitle:"تثبيت تطبيق نوريئيلي",instSub:"بيفتح بشاشة كاملة من الشاشة الرئيسية مثل أي تطبيق",instSubIos:"أضفه للشاشة الرئيسية — 10 ثواني",instBtn:"تثبيت",instDone:"تم تثبيت التطبيق ✓",instIosSafari:"افتح هذه الصفحة في Safari أولاً (انسخ الرابط والصقه في Safari).",instIos1:"اضغط زر المشاركة أسفل Safari",instIos2:"انزل لتحت واضغط \"إضافة إلى الشاشة الرئيسية\"",instAdd:"إضافة",instIos3:"اضغط \"إضافة\" فوق — بتطلع أيقونة نوريئيلي على الشاشة الرئيسية",instAnd1:"اضغط القائمة ⋮ أعلى Chrome",instAnd2:"اضغط \"تثبيت التطبيق\" (أو \"إضافة إلى الشاشة الرئيسية\")",instAnd3:"أكّد — بتطلع أيقونة نوريئيلي على الشاشة الرئيسية",instArrow:"زر المشاركة هون، أسفل الشاشة",
 skin_duo:"داكن + بطاقات فاتحة",skin_light:"فاتح",skin_dark:"داكن",
 skinLight:"مظهر فاتح",skinDark:"مظهر داكن",
 signingIn:"جارٍ الدخول…",
