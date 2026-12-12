@@ -1,0 +1,67 @@
+/* ---------- Duo scheme: dark page, light cards with navy text ----------
+   Applied with <html data-skin="duo">. Page background, header and watermark stay dark;
+   every card, table, dialog and control is light so the watermark never sits behind data. */
+:root[data-skin=duo] :is(.gl,.ad,.as,.modal-box,.alerts-pop,.user-pop,.toast,.shb,.opdep,.shchip,.step,.tabs button,.in,.btn:not(.pri),.seg,.mc.op){
+ --ink:#0b1b3a;--ink2:#34476b;--ink3:#5f7193;--line:rgba(16,48,110,.14);--line2:rgba(16,48,110,.28);
+ --panel:#f5f9ff;--panel2:#ffffff;--blue:#1f6fe0;--cyan:#0b6fb8;--blue-g:rgba(31,111,224,.22);
+ --run:#0e9a52;--run-g:rgba(14,154,82,.22);--stop:#d3233a;--stop-g:rgba(211,35,58,.22);--none:#7b879b;color:var(--ink)}
+:root[data-skin=duo] :is(.gl,.ad){background:#f3f8ff;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 0 1px rgba(90,160,255,.25)}
+:root[data-skin=duo] .gl::before{opacity:.5}
+:root[data-skin=duo] :is(.in,select.in,textarea.in){background:#fff;color:#0b1b3a}
+:root[data-skin=duo] input[type=date].in{color-scheme:light}
+:root[data-skin=duo] .lang{background:var(--panel2)}
+:root[data-skin=duo] .lg,:root[data-skin=duo] .setup{color:var(--ink)}
+
+:root[data-skin=duo] .gl{box-shadow:0 6px 20px rgba(16,48,110,.10),inset 0 1px 0 #fff}
+:root[data-skin=duo] .gl::before{opacity:.35}
+:root[data-skin=duo] .alerts-pop,:root[data-skin=duo] .user-pop,:root[data-skin=duo] .toast{background:#fff;box-shadow:0 18px 40px rgba(16,48,110,.2)}
+:root[data-skin=duo] .modal-bg{background:rgba(11,27,58,.45)}
+:root[data-skin=duo] .modal-box{background:#f7fbff;box-shadow:0 30px 70px rgba(11,27,58,.35)}
+:root[data-skin=duo] .mh2,:root[data-skin=duo] .mf{background:#f7fbff}
+:root[data-skin=duo] th{background:#eef5fd}
+:root[data-skin=duo] td{border-bottom-color:rgba(16,48,110,.08)}
+:root[data-skin=duo] .in,:root[data-skin=duo] select.in,:root[data-skin=duo] textarea.in{background:#fff;color:var(--ink)}
+:root[data-skin=duo] .seg,:root[data-skin=duo] .stpick label,:root[data-skin=duo] .cnt,:root[data-skin=duo] .demo button,
+:root[data-skin=duo] .wbox,:root[data-skin=duo] .pline,:root[data-skin=duo] .line,:root[data-skin=duo] .opb,:root[data-skin=duo] .opblk,
+:root[data-skin=duo] .shb,:root[data-skin=duo] .tb,:root[data-skin=duo] .icb,:root[data-skin=duo] .chips-in{background:#f3f8fe;border-color:var(--line)}
+:root[data-skin=duo] .ad{background:rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(16,48,110,.08)}
+:root[data-skin=duo] .mc{background:#fff}
+:root[data-skin=duo] .btn,:root[data-skin=duo] .as,:root[data-skin=duo] .step,:root[data-skin=duo] .opdep,:root[data-skin=duo] .shchip,:root[data-skin=duo] .tabs button{background:#fff}
+:root[data-skin=duo] .btn.pri{background:linear-gradient(180deg,#2f86f5,#1a63d4);color:#fff}
+:root[data-skin=duo] .btn.ghost{background:transparent}
+:root[data-skin=duo] .seg button.on,:root[data-skin=duo] .tabs button.on{color:#0b3a8a;background:rgba(31,111,224,.14)}
+:root[data-skin=duo] .tabs button.on{border-color:var(--blue)}
+:root[data-skin=duo] .kpi.run .k-v,:root[data-skin=duo] .as.run b,:root[data-skin=duo] .cnt.run b{color:#0e9a52;text-shadow:none}
+:root[data-skin=duo] .kpi.stop .k-v,:root[data-skin=duo] .as.stop b,:root[data-skin=duo] .cnt.stop b{color:#c81e32;text-shadow:none}
+:root[data-skin=duo] .kpi.blue .k-v,:root[data-skin=duo] .as.rd b,:root[data-skin=duo] .tb-h span,:root[data-skin=duo] .step em{color:#1b5fd1;text-shadow:none}
+:root[data-skin=duo] .kpi.none .k-v,:root[data-skin=duo] .as.none b,:root[data-skin=duo] .cnt.none b{color:#56627a}
+:root[data-skin=duo] .as.part b{color:#0e7a44}
+:root[data-skin=duo] .sv-low{color:#0b6fb8}
+:root[data-skin=duo] .sv-med{color:#9a6400}
+:root[data-skin=duo] .sv-high{color:#b5501d}
+:root[data-skin=duo] .sv-crit{color:#c81e32}
+:root[data-skin=duo] .ps-open{color:#c81e32}
+:root[data-skin=duo] .ps-progress{color:#9a6400}
+:root[data-skin=duo] .ps-resolved{color:#0e7a44}
+:root[data-skin=duo] .ps-closed{color:#56627a}
+:root[data-skin=duo] .stl.run{color:#0e7a44;background:rgba(14,154,82,.12)}
+:root[data-skin=duo] .stl.stop{color:#c81e32;background:rgba(211,35,58,.1)}
+:root[data-skin=duo] .stl.none{color:#56627a}
+:root[data-skin=duo] .mc .rsn,:root[data-skin=duo] .md-st small[style]{color:#b21b2f!important}
+:root[data-skin=duo] .tag{background:rgba(31,111,224,.08);border-color:rgba(31,111,224,.25);color:#0b2a66}
+:root[data-skin=duo] .dicon{background:rgba(31,111,224,.1);color:#1b5fd1}
+:root[data-skin=duo] .icb{color:#1b5fd1}
+:root[data-skin=duo] .stepn{color:#0b2a66;background:rgba(31,111,224,.12)}
+:root[data-skin=duo] .opdone{background:rgba(14,154,82,.07)}
+:root[data-skin=duo] .al.crit .ic{color:#c81e32}
+:root[data-skin=duo] .al.warn .ic{color:#9a6400}
+:root[data-skin=duo] .al.info .ic{color:#56627a}
+:root[data-skin=duo] .stpick label.run:has(input:checked){color:#0e7a44}
+:root[data-skin=duo] .stpick label.stop:has(input:checked){color:#c81e32}
+:root[data-skin=duo] .pbars i{background:#1f6fe0}
+:root[data-skin=duo] .sbar{background:rgba(16,48,110,.08)}
+:root[data-skin=duo] .sbar .none{background:#b8c2d3}
+:root[data-skin=duo] .strip i{background:#c9d2e0}
+:root[data-skin=duo] .at.none{background:linear-gradient(160deg,#8a95a8,#6a7488);border-color:#5d6778;color:#fff}
+:root[data-skin=duo] .md-st.run{background:rgba(14,154,82,.08)}
+:root[data-skin=duo] .md-st.stop{background:rgba(211,35,58,.07)}

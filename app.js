@@ -327,7 +327,9 @@ function mkChart(id, cfg, arr = charts) {
   o.plugins ||= {}; o.plugins.legend ||= {}; o.plugins.legend.rtl = rtl; o.plugins.legend.labels = { boxWidth: 10, boxHeight: 10, useBorderRadius: true, borderRadius: 2, color: C.ink2, ...(o.plugins.legend.labels || {}) };
   o.plugins.tooltip = { rtl, backgroundColor: 'rgba(10,14,21,.96)', borderColor: 'rgba(90,160,255,.4)', borderWidth: 1, padding: 10, titleColor: '#e8eef7', bodyColor: '#c8d2e0', ...(o.plugins.tooltip || {}) };
   o.interaction ||= { mode: 'index', intersect: false };
-  for (const ax of Object.values(o.scales || {})) { ax.grid = { color: C.grid, drawTicks: false, ...(ax.grid || {}) }; ax.border = { display: false }; ax.ticks = { color: C.ink2, padding: 6, ...(ax.ticks || {}) }; }
+  const lt = document.documentElement.dataset.skin !== 'dark', gridC = lt ? 'rgba(16,48,110,.10)' : C.grid, tickC = lt ? '#34476b' : C.ink2;
+  o.plugins.legend.labels.color = tickC;
+  for (const ax of Object.values(o.scales || {})) { ax.grid = { color: gridC, drawTicks: false, ...(ax.grid || {}) }; ax.border = { display: false }; ax.ticks = { color: tickC, padding: 6, ...(ax.ticks || {}) }; }
   arr.push(new Chart(c, cfg));
 }
 const barDS = (label, data, color, extra) => ({ label, data, backgroundColor: color, borderRadius: 4, borderSkipped: 'start', maxBarThickness: 34, ...extra });

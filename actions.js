@@ -3,6 +3,7 @@
 const ACT = {
   setLang: d => { lang = d.id; lsSet('nl-lang', lang); applyLang(); viewFresh = true; memo = {}; render(); },
   opShiftHome: () => go('shift'),
+  setSkin: d => { const k = d.id; document.documentElement.dataset.skin = k; lsSet('nl-skin', k); const m = $('meta[name=theme-color]'); if (m) m.content = k === 'light' ? '#ffffff' : '#05070b'; hidePops(); viewFresh = true; render(); },
   andonToday: () => { UI.andon.date = today(); renderView(); },
   fullscreen: () => { try { const el = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen()).catch(() => toast(t('noFullscreen'), 'bad')); } catch { toast(t('noFullscreen'), 'bad'); } },
   demoLogin: d => { $('#lu').value = d.id; const u = Object.values(S.users).find(x => x.username === d.id); $('#lp').value = u?.role === 'admin' ? '1234' : u?.role === 'manager' ? '1111' : '2222'; $('#lf').requestSubmit(); $('#lp').focus(); },
@@ -64,7 +65,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
   if (a && ACT[a.dataset.act]) { e.preventDefault(); ACT[a.dataset.act](a.dataset, a, e); return; }
   if (e.target.closest('#bellBtn')) { const p = $('#alertsPop'); $('#userPop').hidden = true; p.hidden = !p.hidden; if (!p.hidden) p.innerHTML = `<div style="padding:4px 6px 10px;font-weight:700">${esc(t('alerts'))}</div>` + alertsHTML(alerts()); return; }
-  if (e.target.closest('#userChip')) { const p = $('#userPop'); $('#alertsPop').hidden = true; p.hidden = !p.hidden; const u = me(); if (!p.hidden && u) p.innerHTML = `<div style="padding:6px"><b>${esc(u.name)}</b><div class="muted" style="font-size:12.5px">${esc(t('role_' + u.role))}${u.depId ? ' · ' + esc(depName(u.depId)) : ''}</div></div><button class="btn" style="width:100%;margin-top:8px" data-act="logout">${esc(t('logout'))}</button>`; return; }
+  if (e.target.closest('#userChip')) { const p = $('#userPop'); $('#alertsPop').hidden = true; p.hidden = !p.hidden; const u = me(); if (!p.hidden && u) p.innerHTML = `<div style="padding:6px"><b>${esc(u.name)}</b><div class="muted" style="font-size:12.5px">${esc(t('role_' + u.role))}${u.depId ? ' · ' + esc(depName(u.depId)) : ''}</div></div><div class="seg" style="width:100%;margin-top:8px;display:flex">${['duo', 'light', 'dark'].map(k => `<button style="flex:1" class="${document.documentElement.dataset.skin === k ? 'on' : ''}" data-act="setSkin" data-id="${k}">${esc(t('skin_' + k))}</button>`).join('')}</div><button class="btn" style="width:100%;margin-top:8px" data-act="logout">${esc(t('logout'))}</button>`; return; }
   if (!e.target.closest('.alerts-pop,.user-pop')) hidePops();
 });
 document.addEventListener('keydown', e => {

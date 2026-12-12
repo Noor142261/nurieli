@@ -1,0 +1,64 @@
+/* ---------- Light scheme: light-blue ground, white cards, navy text ----------
+   Applied with <html data-skin="light">. The ANDON tiles keep their solid status colours. */
+:root[data-skin=light]{color-scheme:light;
+--bg:#d9e9fb;--bg2:#eaf3fe;--panel:rgba(255,255,255,.88);--panel2:#ffffff;
+--line:rgba(16,48,110,.14);--line2:rgba(16,48,110,.28);
+--ink:#0b1b3a;--ink2:#34476b;--ink3:#5f7193;
+--blue:#1f6fe0;--cyan:#0b6fb8;--blue-g:rgba(31,111,224,.22);
+--run:#0e9a52;--run-g:rgba(14,154,82,.22);--stop:#d3233a;--stop-g:rgba(211,35,58,.22);--none:#7b879b;--none-g:rgba(123,135,155,.2)}
+:root[data-skin=light] body{background-color:var(--bg);
+ background-image:radial-gradient(1100px 560px at 85% -10%,rgba(255,255,255,.75),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(31,111,224,.10),transparent 60%),linear-gradient(rgba(16,48,110,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(16,48,110,.045) 1px,transparent 1px)}
+/* watermark: very faint navy logo, no light sweep */
+:root[data-skin=light] .wm-in img{opacity:.06;filter:none}
+:root[data-skin=light] .wm-shine,:root[data-skin=light] .wm-glow{display:none}
+@media (max-width:760px){:root[data-skin=light] .wm-in img{opacity:.035}}
+/* surfaces */
+:root[data-skin=light] .gl{box-shadow:0 6px 20px rgba(16,48,110,.10),inset 0 1px 0 #fff}
+:root[data-skin=light] .gl::before{opacity:.35}
+:root[data-skin=light] .top{background:rgba(255,255,255,.92);box-shadow:0 1px 0 rgba(31,111,224,.25),0 6px 18px rgba(16,48,110,.08)}
+:root[data-skin=light] .alerts-pop,:root[data-skin=light] .user-pop,:root[data-skin=light] .toast{background:#fff;box-shadow:0 18px 40px rgba(16,48,110,.2)}
+:root[data-skin=light] .modal-bg{background:rgba(11,27,58,.45)}
+:root[data-skin=light] .modal-box{background:#f7fbff;box-shadow:0 30px 70px rgba(11,27,58,.35)}
+:root[data-skin=light] .mh2,:root[data-skin=light] .mf{background:#f7fbff}
+:root[data-skin=light] th{background:#eef5fd}
+:root[data-skin=light] td{border-bottom-color:rgba(16,48,110,.08)}
+:root[data-skin=light] .in,:root[data-skin=light] select.in,:root[data-skin=light] textarea.in{background:#fff;color:var(--ink)}
+:root[data-skin=light] input[type=date].in{color-scheme:light}
+:root[data-skin=light] .seg,:root[data-skin=light] .stpick label,:root[data-skin=light] .cnt,:root[data-skin=light] .demo button,
+:root[data-skin=light] .wbox,:root[data-skin=light] .pline,:root[data-skin=light] .line,:root[data-skin=light] .opb,:root[data-skin=light] .opblk,
+:root[data-skin=light] .shb,:root[data-skin=light] .tb,:root[data-skin=light] .icb,:root[data-skin=light] .chips-in{background:#f3f8fe;border-color:var(--line)}
+:root[data-skin=light] .ad{background:rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(16,48,110,.08)}
+:root[data-skin=light] .mc{background:#fff}
+:root[data-skin=light] .ibtn,:root[data-skin=light] .lang,:root[data-skin=light] .user-chip,:root[data-skin=light] .btn,:root[data-skin=light] .as,:root[data-skin=light] .step,:root[data-skin=light] .opdep,:root[data-skin=light] .shchip,:root[data-skin=light] .tabs button{background:#fff}
+:root[data-skin=light] .btn.pri{background:linear-gradient(180deg,#2f86f5,#1a63d4);color:#fff}
+:root[data-skin=light] .btn.ghost{background:transparent}
+:root[data-skin=light] .nav a{color:var(--ink2)}
+:root[data-skin=light] .nav a.on{color:#0b3a8a;background:linear-gradient(180deg,rgba(31,111,224,.16),rgba(31,111,224,.05))}
+:root[data-skin=light] .seg button.on,:root[data-skin=light] .tabs button.on{color:#0b3a8a;background:rgba(31,111,224,.14)}
+:root[data-skin=light] .tabs button.on{border-color:var(--blue)}
+:root[data-skin=light] .brand-t b,:root[data-skin=light] .andon-t h1{text-shadow:none;color:#0b2a66}
+/* numbers and text that were light-on-dark */
+:root[data-skin=light] .kpi.run .k-v,:root[data-skin=light] .as.run b,:root[data-skin=light] .cnt.run b{color:#0e9a52;text-shadow:none}
+:root[data-skin=light] .kpi.stop .k-v,:root[data-skin=light] .as.stop b,:root[data-skin=light] .cnt.stop b{color:#c81e32;text-shadow:none}
+:root[data-skin=light] .kpi.blue .k-v,:root[data-skin=light] .as.rd b,:root[data-skin=light] .tb-h span,:root[data-skin=light] .step em{color:#1b5fd1;text-shadow:none}
+:root[data-skin=light] .kpi.none .k-v,:root[data-skin=light] .as.none b,:root[data-skin=light] .cnt.none b{color:#56627a}
+:root[data-skin=light] .as.part b{color:#0e7a44}
+:root[data-skin=light] .sv-low{color:#0b6fb8}:root[data-skin=light] .sv-med{color:#9a6400}:root[data-skin=light] .sv-high{color:#b5501d}:root[data-skin=light] .sv-crit{color:#c81e32}
+:root[data-skin=light] .ps-open{color:#c81e32}:root[data-skin=light] .ps-progress{color:#9a6400}:root[data-skin=light] .ps-resolved{color:#0e7a44}:root[data-skin=light] .ps-closed{color:#56627a}
+:root[data-skin=light] .stl.run{color:#0e7a44;background:rgba(14,154,82,.12)}:root[data-skin=light] .stl.stop{color:#c81e32;background:rgba(211,35,58,.1)}:root[data-skin=light] .stl.none{color:#56627a}
+:root[data-skin=light] .mc .rsn,:root[data-skin=light] .md-st small[style]{color:#b21b2f!important}
+:root[data-skin=light] .tag{background:rgba(31,111,224,.08);border-color:rgba(31,111,224,.25);color:#0b2a66}
+:root[data-skin=light] .dicon{background:rgba(31,111,224,.1);color:#1b5fd1}
+:root[data-skin=light] .icb{color:#1b5fd1}
+:root[data-skin=light] .stepn{color:#0b2a66;background:rgba(31,111,224,.12)}
+:root[data-skin=light] .opdone{background:rgba(14,154,82,.07)}
+:root[data-skin=light] .al.crit .ic{color:#c81e32}:root[data-skin=light] .al.warn .ic{color:#9a6400}:root[data-skin=light] .al.info .ic{color:#56627a}
+:root[data-skin=light] .stpick label.run:has(input:checked){color:#0e7a44}:root[data-skin=light] .stpick label.stop:has(input:checked){color:#c81e32}
+:root[data-skin=light] .pbars i{background:#1f6fe0}
+:root[data-skin=light] .sbar{background:rgba(16,48,110,.08)}:root[data-skin=light] .sbar .none{background:#b8c2d3}
+:root[data-skin=light] .strip i{background:#c9d2e0}
+:root[data-skin=light] .at.none{background:linear-gradient(160deg,#8a95a8,#6a7488);border-color:#5d6778;color:#fff}
+:root[data-skin=light] .md-st.run{background:rgba(14,154,82,.08)}:root[data-skin=light] .md-st.stop{background:rgba(211,35,58,.07)}
+:root[data-skin=light] .logo-slot.has img{filter:drop-shadow(0 2px 6px rgba(16,48,110,.25))}
+/* the opening animation stays on a dark stage */
+:root[data-skin=light] .boot{background:#05070b;color:#e8eef7}

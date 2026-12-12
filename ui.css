@@ -446,3 +446,5 @@ td.n,th.n{text-align:end;font-family:var(--fnum);font-variant-numeric:tabular-nu
 /* phones: watermark stays a faint background, never competes with the data */
 @media (max-width:760px){.wm-in img{opacity:.028;filter:none}.wm-shine{opacity:.12}.wm-glow{opacity:.5}}
 th.n{font-family:var(--ftxt)}
+.dicon{display:inline-flex;align-items:center;justify-content:center}.dicon svg{flex:none;width:68%;height:68%}
+.dicon svg{width:20px!important;height:20px!important}.dicon.sm svg{width:15px!important;height:15px!important}.dicon.lg svg{width:36px!important;height:36px!important}
