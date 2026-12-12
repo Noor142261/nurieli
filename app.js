@@ -49,6 +49,7 @@ const LKEY = 'nurieli-sfpm-v1';
 const B = {
   db: null, mode: 'local', loaded: {},
   async init() {
+    if (window.FB_CONFIG && !/claude|anthropic|usercontent/.test(location.host)) return FB.init();
     for (let i = 0; i < 20 && !(window.claude && window.claude.use); i++) await sleep(100);
     if (window.claude && window.claude.use) {
       try { this.db = await window.claude.use('db'); } catch { this.db = null; }
@@ -59,27 +60,31 @@ const B = {
     if (raw) try { Object.assign(S, JSON.parse(raw)); } catch { }
     ready = true; changed();
   },
+  unsubs: [],
+  unsubAll() { while (this.unsubs.length) try { this.unsubs.pop()(); } catch { } this.loaded = {}; },
   subscribe() {
-    const all = [...DOCCOLS, ...DAYCOLS];
+    const all = [...DOCCOLS, ...DAYCOLS].filter(c => !(this.mode === 'fb' && c === 'log' && FB.role !== 'admin'));
+    if (this.mode === 'fb' && !all.includes('log')) this.loaded.log = true;
     const timer = setTimeout(() => { if (!ready) bootState('slow'); }, 10000);
     const done = () => { if (!ready && all.every(c => this.loaded[c])) { ready = true; clearTimeout(timer); changed(); } };
     for (const c of DOCCOLS) {
-      this.db.collection(c).onSnapshot(snap => {
+      this.unsubs.push(this.db.collection(c).onSnapshot(snap => {
         const prev = S[c];
         S[c] = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
         if (!snap.metadata.fromCache) this.loaded[c] = true;
         if (ready && c === 'problems') notifyNew(prev, S[c]);
         done(); if (ready) changed();
-      }, err => { this.loaded[c] = true; toast(t('dbErr') + ' (' + err.code + ')', 'bad'); done(); });
+      }, err => { this.loaded[c] = true; toast(t('dbErr') + ' (' + err.code + ')', 'bad'); done(); }));
     }
     for (const c of DAYCOLS) {
-      this.db.collection(c).orderBy('date', 'desc').limit(400).onSnapshot(snap => {
+      if (!all.includes(c)) continue;
+      this.unsubs.push(this.db.collection(c).orderBy('date', 'desc').limit(400).onSnapshot(snap => {
         const o = {};
         for (const d of snap.docs) { const b = d.data() || {}; const e = {}; for (const [k, v] of Object.entries(b.e || {})) if (v) e[k] = v; o[b.date || d.id] = e; }
         S[c] = o;
         if (!snap.metadata.fromCache) this.loaded[c] = true;
         done(); if (ready) changed();
-      }, err => { this.loaded[c] = true; toast(t('dbErr') + ' (' + err.code + ')', 'bad'); done(); });
+      }, err => { this.loaded[c] = true; toast(t('dbErr') + ' (' + err.code + ')', 'bad'); done(); }));
     }
   },
   saveLocal() { if (this.mode === 'local' && !lsSet(LKEY, JSON.stringify(S))) toast(t('storageFull'), 'bad'); },
@@ -97,6 +102,7 @@ const B = {
     changed();
     if (!this.db) return this.saveLocal();
     const ref = this.db.doc(col + '/' + date);
+    if (this.mode === 'fb') return wr(() => ref.set({ date, e: { [id]: entry || null } }, { merge: true }));
     await wr(async () => {
       try { await ref.update({ e: { [id]: entry || null } }); }
       catch (e) { if (e && e.code === 'invalid_argument' && entry) await ref.set({ date, e: { [id]: entry } }); else throw e; }
@@ -104,6 +110,7 @@ const B = {
   },
   async setSettings(patch) { await this.put('cfg', 'settings', { ...settings(), ...patch }); },
   async bulkLoad(data, prog) {
+    if (this.mode === 'fb') return FB.loadDemo(data, prog || (() => { }));
     const jobs = [];
     for (const c of ['deps', 'machines', 'users', 'problems']) for (const [id, v] of Object.entries(data[c])) jobs.push([c + '/' + id, v]);
     for (const c of DAYCOLS) for (const [date, e] of Object.entries(data[c])) jobs.push([c + '/' + date, { date, e }]);
@@ -117,6 +124,7 @@ const B = {
     for (const [p, v] of jobs) { await wr(() => this.db.doc(p).set(v)); prog && prog(++i / jobs.length); }
   },
   async wipe(prog) {
+    if (this.mode === 'fb') return FB.wipe(prog);
     if (!this.db) { for (const c of [...DOCCOLS, ...DAYCOLS]) S[c] = {}; lsSet(LKEY, null); changed(); return; }
     const jobs = [];
     for (const c of DOCCOLS) for (const id of Object.keys(S[c])) jobs.push(c + '/' + id);
@@ -129,7 +137,7 @@ async function wr(fn) {
   catch (e) {
     if (e && e.code === 'unavailable') { await sleep(400 + Math.random() * 600); try { return await fn(); } catch (e2) { e = e2; } }
     const c = e && e.code;
-    toast(c === 'invalid_argument' ? t('noWrite') : c === 'quota_exceeded' ? t('quota') : t('saveErr') + (c ? ' (' + c + ')' : ''), 'bad');
+    toast(c === 'invalid_argument' || c === 'permission-denied' ? t('noWrite') : c === 'quota_exceeded' || c === 'resource-exhausted' ? t('quota') : t('saveErr') + (c ? ' (' + c + ')' : ''), 'bad');
     throw e;
   }
 }
@@ -250,7 +258,7 @@ function renderHeader() {
   const al = alerts();
   const n = al.length; $('#bellN').hidden = !n; $('#bellN').textContent = n > 99 ? '99+' : n;
   if (!$('#alertsPop').hidden) $('#alertsPop').innerHTML = alertsHTML(al);
-  $('#modeBadge').innerHTML = `<span class="mode ${B.mode === 'db' ? '' : 'local'}">${esc(t(B.mode === 'db' ? 'modeDb' : 'modeLocal'))}</span>`;
+  $('#modeBadge').innerHTML = `<span class="mode ${B.mode !== 'local' ? '' : 'local'}">${esc(t(B.mode !== 'local' ? 'modeDb' : 'modeLocal'))}</span>`;
   renderLogo();
 }
 function tick() {
@@ -332,6 +340,7 @@ function endIntro() {
 }
 function render() {
   if (!ready || !introDone) return;
+  if (B.mode === 'fb' && !FB.user) { if (!$('#boot').classList.contains('out')) $('#boot').hidden = true; renderLogo(); return showLogin(); }
   const empty = !Object.keys(S.users).length;
   if (!$('#boot').classList.contains('out')) $('#boot').hidden = true; renderLogo();
   if (empty) return showSetup();
@@ -391,6 +400,7 @@ function showLogin() {
   $('#lf').onsubmit = async e => {
     e.preventDefault();
     const un = $('#lu').value.trim().toLowerCase(), h = await hashPin($('#lp').value.trim());
+    if (B.mode === 'fb') { const btn = $('#lf button[type=submit]'); btn.disabled = true; const ok = await FB.login(un, $('#lp').value.trim(), h); btn.disabled = false; if (!ok) { $('#lerr').textContent = t('badLogin'); $('#lp').classList.add('err'); } return; }
     let u = un ? Object.values(S.users).find(x => (x.username || '').toLowerCase() === un && x.active !== false) : await ownerLogin(h);
     if (!u || u.pin !== h) { $('#lerr').textContent = t('badLogin'); $('#lp').classList.add('err'); return; }
     session = u.id; lsSet('nl-session', u.id); viewFresh = true; logAct('login', u.username);
@@ -404,7 +414,7 @@ function showSetup() {
   <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px"><button class="btn pri" data-act="loadDemo">${esc(t('loadDemo'))}</button>
   <details style="text-align:start;margin-top:6px"><summary style="cursor:pointer;color:var(--ink2)">${esc(t('startEmpty'))}</summary>
   <form id="sf" style="display:grid;gap:10px;margin-top:12px">${fld(t('fullName'), '<input class="in" id="sn" required>')}${fld(t('username'), '<input class="in" id="su" required dir="ltr">')}${fld(t('pin'), '<input class="in" id="sp" type="password" inputmode="numeric" minlength="4" required dir="ltr">')}<button class="btn" type="submit">${esc(t('createAdmin'))}</button></form></details></div>
-  <div class="prog" id="sprog" hidden><i style="width:0"></i></div><div class="note">${esc(t(B.mode === 'db' ? 'modeDbNote' : 'modeLocalNote'))}</div></div>`;
+  <div class="prog" id="sprog" hidden><i style="width:0"></i></div><div class="note">${esc(t(B.mode !== 'local' ? 'modeDbNote' : 'modeLocalNote'))}</div></div>`;
   renderLogo(); applyLang();
   $('#sf').onsubmit = async e => {
     e.preventDefault();

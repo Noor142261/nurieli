@@ -1,6 +1,7 @@
 /* Translations: English · עברית · العربية */
 window.NI18N = {
 en: {
+fbLoadErr:"Could not load the database. Check the internet connection and reload.",noAccess:"This account has no access. Ask the admin.",badUsername:"Username: English letters, numbers, dot or dash only (2–30)",pinRequired:"Enter a PIN for the new user",pinWeak:"PIN is too short",reloginFirst:"Sign out and in again, then change the password",demoConfirm:"Load the demo factory? It adds demo departments, machines and workers.",demoLoadedAdmin:"Demo data loaded",
 ownerHint:"Owner: leave empty",ownerName:"Owner",depIcon:"Department logo",uploadIcon:"Upload your own logo",noIcon:"No logo",depIconNote:"Shown on the ANDON board and on the worker's screen for this department's machines.",pickVar:"Fill in the extra detail (e.g. height) for every quantity",detail:"Detail",varField:"Extra detail with quantities (optional)",varFieldPh:"e.g. גובה / Height",varOpts:"Allowed values",varOptPh:"e.g. 45 — then Enter",varNote:"When set, the worker must choose this detail next to each quantity (e.g. bench height). Leave empty for normal machines.",varFree:"No fixed values — the worker types it",ownerPinNew:"New owner password",ownerOnly:"Only the owner can change this",
 plannedShifts:"Shifts this machine works",
 st_part:"ONE SHIFT",lg_run:"Green — machine worked",lg_stop:"Red — broken down / stopped",lg_none:"Grey — machine did not work",lg_part:"Blinking green/grey — worked only some of the shifts",
@@ -50,6 +51,7 @@ setupIntro:'The database is empty. Load a realistic demo factory to explore the 
 dbErr:'Database error', dbSlow:'The shared database is not answering yet.', useLocal:'Continue in local mode', storageFull:'Browser storage is full — remove photos or old data', noWrite:'Your access to this app is read-only — ask the owner for edit access', quota:'Database is full', saveErr:'Could not save',
 },
 he: {
+fbLoadErr:"לא ניתן לטעון את מסד הנתונים. בדוק חיבור לאינטרנט ורענן.",noAccess:"לחשבון זה אין הרשאה. פנה למנהל.",badUsername:"שם משתמש: אותיות אנגלית, מספרים, נקודה או מקף בלבד (2–30)",pinRequired:"הזן קוד למשתמש החדש",pinWeak:"הקוד קצר מדי",reloginFirst:"צא והיכנס מחדש, ואז שנה את הסיסמה",demoConfirm:"לטעון מפעל הדגמה? יתווספו מחלקות, מכונות ועובדים לדוגמה.",demoLoadedAdmin:"נתוני ההדגמה נטענו",
 ownerHint:"בעלים: השאר ריק",ownerName:"בעלים",depIcon:"לוגו המחלקה",uploadIcon:"העלאת לוגו משלך",noIcon:"ללא לוגו",depIconNote:"מוצג בלוח ה-ANDON ובמסך העובד עבור מכונות המחלקה.",pickVar:"מלא את הפרט הנוסף (למשל גובה) לכל כמות",detail:"פרט",varField:"פרט נוסף עם הכמות (אופציונלי)",varFieldPh:"למשל: גובה",varOpts:"ערכים מותרים",varOptPh:"למשל 45 — ואז Enter",varNote:"אם מוגדר, העובד חייב לבחור את הפרט ליד כל כמות (למשל גובה ספסל). השאר ריק למכונות רגילות.",varFree:"אין ערכים קבועים — העובד מקליד",ownerPinNew:"סיסמת בעלים חדשה",ownerOnly:"רק הבעלים יכול לשנות זאת",
 plannedShifts:"מספר משמרות של המכונה",
 st_part:"משמרת אחת",lg_run:"ירוק — המכונה עבדה",lg_stop:"אדום — תקולה / מושבתת",lg_none:"אפור — המכונה לא עבדה",lg_part:"מהבהב ירוק/אפור — עבדה רק בחלק מהמשמרות",
@@ -99,6 +101,7 @@ setupIntro:'מסד הנתונים ריק. טען מפעל הדגמה מציאו�
 dbErr:'שגיאת מסד נתונים', dbSlow:'מסד הנתונים המשותף עדיין לא עונה.', useLocal:'המשך במצב מקומי', storageFull:'אחסון הדפדפן מלא — הסר תמונות או נתונים ישנים', noWrite:'הגישה שלך לאפליקציה היא לצפייה בלבד — בקש מהבעלים הרשאת עריכה', quota:'מסד הנתונים מלא', saveErr:'השמירה נכשלה',
 },
 ar: {
+fbLoadErr:"تعذّر تحميل قاعدة البيانات. افحص الإنترنت وأعد التحميل.",noAccess:"هذا الحساب بلا صلاحية. راجع المدير.",badUsername:"اسم المستخدم: أحرف إنجليزية وأرقام ونقطة أو شرطة فقط (2–30)",pinRequired:"أدخل رمزاً للمستخدم الجديد",pinWeak:"الرمز قصير جداً",reloginFirst:"اخرج وادخل من جديد، ثم غيّر كلمة السر",demoConfirm:"تحميل مصنع تجريبي؟ ستُضاف أقسام وماكينات وعمال تجريبيون.",demoLoadedAdmin:"تم تحميل البيانات التجريبية",
 ownerHint:"المالك: اتركه فارغاً",ownerName:"المالك",depIcon:"شعار القسم",uploadIcon:"رفع شعار خاص",noIcon:"بدون شعار",depIconNote:"يظهر في لوحة ANDON وفي شاشة العامل لماكينات هذا القسم.",pickVar:"عبّئ التفصيل الإضافي (مثل الارتفاع) لكل كمية",detail:"التفصيل",varField:"تفصيل إضافي مع الكمية (اختياري)",varFieldPh:"مثلاً: גובה / الارتفاع",varOpts:"القيم المسموحة",varOptPh:"مثلاً 45 — ثم Enter",varNote:"إذا حُدّد، يجب على العامل اختيار هذا التفصيل بجانب كل كمية (مثل ارتفاع الספסל). اتركه فارغاً للماكينات العادية.",varFree:"لا توجد قيم ثابتة — العامل يكتبها",ownerPinNew:"كلمة سر جديدة للمالك",ownerOnly:"فقط المالك يمكنه تغيير هذا",
 plannedShifts:"عدد ورديات هذه الماكينة",
 st_part:"وردية واحدة",lg_run:"أخضر — الماكينة اشتغلت",lg_stop:"أحمر — معطلة / متوقفة",lg_none:"سكني — الماكينة ما اشتغلت",lg_part:"وميض أخضر/سكني — اشتغلت وردية من ورديتين",
