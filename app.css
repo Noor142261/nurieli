@@ -28,7 +28,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* watermark — company logo, floating, with a light sweep across its lines */
 .wm{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0;overflow:hidden}
 .wm-in{position:relative;width:min(62vw,760px);aspect-ratio:920/668;animation:wmFloat 22s ease-in-out infinite}
-.wm-in img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.085;filter:drop-shadow(0 0 40px rgba(47,140,255,.35))}
+.wm-in img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.05;filter:drop-shadow(0 0 40px rgba(47,140,255,.35))}
 .wm-shine{position:absolute;inset:0;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;
  background:linear-gradient(105deg,transparent 0 38%,rgba(120,190,255,.0) 40%,rgba(120,190,255,.55) 49%,rgba(255,255,255,.75) 50%,rgba(120,190,255,.55) 51%,transparent 60% 100%);background-size:260% 100%;background-position:130% 0;opacity:.32;animation:wmSweep 9s cubic-bezier(.6,0,.4,1) infinite 1.5s}
 .wm-glow{position:absolute;width:min(70vw,900px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(47,140,255,.14),transparent 62%);animation:wmPulse 7s ease-in-out infinite}

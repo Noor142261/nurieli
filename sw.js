@@ -1,5 +1,5 @@
 /* NURIELI service worker: the app opens fast and even without signal; data itself always comes live from the database. */
-const CACHE = 'nurieli-v2';
+const CACHE = 'nurieli-v4';
 const SHELL = ['./', 'index.html', 'app.css', 'ui.css', 'i18n.js', 'demo.js', 'app.js', 'views1.js', 'views2.js', 'views3.js', 'views4.js', 'views5.js', 'firebase.js', 'actions.js', 'logo.png', 'logo-lines.png', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

@@ -66,9 +66,12 @@ const B = {
     const all = [...DOCCOLS, ...DAYCOLS].filter(c => !(this.mode === 'fb' && c === 'log' && FB.role !== 'admin'));
     if (this.mode === 'fb' && !all.includes('log')) this.loaded.log = true;
     const timer = setTimeout(() => { if (!ready) bootState('slow'); }, 10000);
+    /* Firebase only reports "confirmed by the server" when asked for metadata changes; and never wait forever */
+    const listen = (ref, next, err) => this.mode === 'fb' ? ref.onSnapshot({ includeMetadataChanges: true }, next, err) : ref.onSnapshot(next, err);
+    if (this.mode === 'fb') setTimeout(() => { if (!ready && FB.user) { for (const c of all) this.loaded[c] = true; ready = true; clearTimeout(timer); changed(); } }, 3500);
     const done = () => { if (!ready && all.every(c => this.loaded[c])) { ready = true; clearTimeout(timer); changed(); } };
     for (const c of DOCCOLS) {
-      this.unsubs.push(this.db.collection(c).onSnapshot(snap => {
+      this.unsubs.push(listen(this.db.collection(c), snap => {
         const prev = S[c];
         S[c] = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
         if (!snap.metadata.fromCache) this.loaded[c] = true;
@@ -78,7 +81,7 @@ const B = {
     }
     for (const c of DAYCOLS) {
       if (!all.includes(c)) continue;
-      this.unsubs.push(this.db.collection(c).orderBy('date', 'desc').limit(400).onSnapshot(snap => {
+      this.unsubs.push(listen(this.db.collection(c).orderBy('date', 'desc').limit(400), snap => {
         const o = {};
         for (const d of snap.docs) { const b = d.data() || {}; const e = {}; for (const [k, v] of Object.entries(b.e || {})) if (v) e[k] = v; o[b.date || d.id] = e; }
         S[c] = o;
@@ -400,7 +403,7 @@ function showLogin() {
   $('#lf').onsubmit = async e => {
     e.preventDefault();
     const un = $('#lu').value.trim().toLowerCase(), h = await hashPin($('#lp').value.trim());
-    if (B.mode === 'fb') { const btn = $('#lf button[type=submit]'); btn.disabled = true; const ok = await FB.login(un, $('#lp').value.trim(), h); btn.disabled = false; if (!ok) { $('#lerr').textContent = t('badLogin'); $('#lp').classList.add('err'); } return; }
+    if (B.mode === 'fb') { const btn = $('#lf button[type=submit]'); btn.disabled = true; $('#lerr').textContent = ''; btn.textContent = t('signingIn'); const ok = await FB.login(un, $('#lp').value.trim(), h); if (!ok) { btn.disabled = false; btn.textContent = t('signIn'); $('#lerr').textContent = t('badLogin'); $('#lp').classList.add('err'); } return; }
     let u = un ? Object.values(S.users).find(x => (x.username || '').toLowerCase() === un && x.active !== false) : await ownerLogin(h);
     if (!u || u.pin !== h) { $('#lerr').textContent = t('badLogin'); $('#lp').classList.add('err'); return; }
     session = u.id; lsSet('nl-session', u.id); viewFresh = true; logAct('login', u.username);

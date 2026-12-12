@@ -443,3 +443,6 @@ td.n,th.n{text-align:end;font-family:var(--fnum);font-variant-numeric:tabular-nu
 .oprow.v{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}.oprow.v>:first-child{grid-column:1/-1}
 /* installed app on phones with a notch */
 @supports (padding:max(0px)){.top{padding-top:max(10px,env(safe-area-inset-top))}.foot{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+/* phones: watermark stays a faint background, never competes with the data */
+@media (max-width:760px){.wm-in img{opacity:.028;filter:none}.wm-shine{opacity:.12}.wm-glow{opacity:.5}}
+th.n{font-family:var(--ftxt)}
