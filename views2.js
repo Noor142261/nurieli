@@ -44,10 +44,15 @@ function problemForm(mid) {
     const stopIt = F.stopM.checked;
     closeModal();
     try {
-      await B.put('problems', id, p); toast(t('problemSaved', no), 'ok'); logAct('problem', `#${no} ${m.code} · ${p.sev}`);
+      await B.put('problems', id, p); logAct('problem', `#${no} ${m.code} · ${p.sev}`); waSentDialog(p);
       if (stopIt && canStatus(m, today())) { const sid = m.id + '_' + Date.now().toString(36); await B.putDay('status', today(), sid, { id: sid, m: m.id, dep: m.depId, s: 'stop', reason: { elec: 'elec', hydraulic: 'hydraulic', quality: 'quality', material: 'material' }[p.type] || (p.type === 'mech' ? 'mech' : 'other'), downH: settings().shiftH || 9, op: m.operator || '', notes: `#${no} ${p.desc.slice(0, 120)}`, by: session, at: nowISO() }); }
     } catch { }
   };
+}
+
+function waSentDialog(p) {
+  const n = waNumber();
+  modal(`<div class="mb wa-done"><div class="wa-ok">✓</div><h3>${esc(t('problemSaved', p.no))}</h3><p class="muted">${esc(t('waSentSub'))}</p>${waBtn(p, true)}<p class="note">${esc(n ? t('waTo', '\u2066+' + n + '\u2069') : t('waPick'))}</p></div><div class="mf"><span style="flex:1"></span><button class="btn" data-close>${esc(t('close'))}</button></div>`);
 }
 
 /* ---- Production ---- */

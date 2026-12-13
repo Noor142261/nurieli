@@ -139,7 +139,7 @@ function openProblem(id) {
     </div>
     <h4 style="margin:16px 0 6px">${esc(t('history'))}</h4><div class="hist">${(p.hist || []).slice().reverse().map(h => `<div class="hrow"><span class="num muted">${esc(fmtDT(h.at))}</span><span>${chipPs(h.to)} <span class="muted">${esc(uName(h.by))}</span>${h.note ? `<br>${esc(h.note)}` : ''}</span></div>`).join('')}</div>
     ${canManageProblem(p) ? `<form id="pnote" style="display:flex;gap:8px;margin-top:12px"><input class="in" name="n" maxlength="300" placeholder="${esc(t('notePh'))}"><button class="btn" type="submit">${esc(t('addNote'))}</button></form>` : ''}
-  </div><div class="mf">${isAdmin() ? `<button class="btn danger" data-act="delProblem" data-id="${esc(p.id)}">${esc(t('delete'))}</button>` : ''}<span style="flex:1"></span>${problemButtons(p).replace('class="pc-btns"', 'style="display:flex;gap:8px;flex-wrap:wrap"')}<button class="btn" data-close>${esc(t('close'))}</button></div>`, true);
+  </div><div class="mf">${isAdmin() ? `<button class="btn danger" data-act="delProblem" data-id="${esc(p.id)}">${esc(t('delete'))}</button>` : ''}${waBtn(p)}<span style="flex:1"></span>${problemButtons(p).replace('class="pc-btns"', 'style="display:flex;gap:8px;flex-wrap:wrap"')}<button class="btn" data-close>${esc(t('close'))}</button></div>`, true);
   const nf = $('#pnote', b); if (nf) nf.onsubmit = async e => { e.preventDefault(); const n = nf.n.value.trim(); if (!n) return; await updProblem(p.id, {}, n); openProblem(p.id); };
 }
 async function updProblem(id, patch, note) {

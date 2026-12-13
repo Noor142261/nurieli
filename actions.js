@@ -28,10 +28,12 @@ const ACT = {
   repPer: d => { UI.rep.per = d.id; viewFresh = true; renderView(); },
   expXlsx: () => expXlsx(),
   expPdf: () => expPdf(),
-  admTab: d => { UI.adm.tab = d.id; viewFresh = true; renderView(); },
+  admTab: d => { UI.adm.q = ''; UI.adm.tab = d.id; viewFresh = true; renderView(); },
   depForm: d => depForm(d.id),
-  machForm: d => machForm(d.id),
-  userForm: d => userForm(d.id),
+  machForm: d => machForm(d.id, d.dep),
+  userForm: d => userForm(d.id, d.dep),
+  admGrp: d => { UI.adm.open[d.id] = !UI.adm.open[d.id]; renderView(); },
+  admAll: d => { const on = d.id === '1'; UI.adm.open = {}; if (on) for (const x of depList()) { UI.adm.open['m:' + x.id] = 1; UI.adm.open['u:' + x.id] = 1; } if (on) UI.adm.open['u:staff'] = UI.adm.open['u:loose'] = UI.adm.open['m:none'] = 1; renderView(); },
   delDep: async d => { if (machList(d.id).length || Object.values(S.machines).some(m => m.depId === d.id)) return toast(t('depHasMach'), 'bad'); if (!(await confirmBox(t('confirmDel') + ' ' + depName(d.id), true))) return; const n = depName(d.id); try { await B.del('deps', d.id); toast(t('deleted'), 'ok'); logAct('depDel', n); } catch { } },
   delMach: async d => { const m = S.machines[d.id]; if (!m || !(await confirmBox(t('confirmDelMach', m.code + ' ' + m.name), true))) return; try { await B.del('machines', m.id); toast(t('deleted'), 'ok'); logAct('machDel', m.code + ' ' + m.name); } catch { } },
   delUser: async d => { const u = S.users[d.id]; if (!u || u.id === session || u.owner || !(await confirmBox(t('confirmDel') + ' ' + u.name, true))) return; try { if (B.mode === 'fb') await FB.deleteUser(u); else await B.del('users', u.id); toast(t('deleted'), 'ok'); logAct('userDel', u.username); } catch { } },
@@ -51,6 +53,7 @@ const CH = {
   repF: (v, el) => { if (!v) return; UI.rep[el.dataset.k] = v; renderView(); },
 };
 const IN = {
+  admQ: v => { UI.adm.q = v; clearTimeout(IN.t); IN.t = setTimeout(renderView, 200); },
   logQ: v => { UI.adm.logQ = v; clearTimeout(IN.t); IN.t = setTimeout(renderView, 180); },
 };
 Object.assign(ACT, OP_ACT, M_ACT); Object.assign(CH, OP_CH, M_CH); Object.assign(IN, OP_IN);

@@ -6,7 +6,7 @@ const UI = {
   prob: { tab: 'active', dep: '', m: '', sev: '', type: '', from: '', to: '', q: '' },
   prod: { date: null, dep: '' },
   rep: { per: 'week', anchor: null, from: '', to: '' },
-  adm: { tab: null, logQ: '' },
+  adm: { tab: null, logQ: '', q: '', open: {} },
 };
 
 const shiftSplit = list => nShifts() < 2 ? esc(t('kQtySub')) : [...Array(nShifts())].map((_, i) => `${esc(shName(i + 1))}: <span class="num">${fmtN(sum(list.filter(x => (x.sh || 1) === i + 1), x => x.qty))}</span>`).join(' · ');
